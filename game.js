@@ -279,8 +279,8 @@ const U = new Set(['cornStand']);                 // unlocked things
 const S = { money: 0, shown: 0, cap: 10, speed: 5.0, won: false, started: false, confT: 0, feathers: 0, spot: false };
 const mult = () => 1 + 0.25 * S.feathers;         // every golden feather from a finished season raises prices
 const FA = { x0: 7, x1: 13, y0: 10, y1: 18 }, FB = { x0: 1, x1: 5, y0: 10, y1: 18 }, FC = { x0: 7, x1: 13, y0: 39, y1: 45 };
-const STAT = { x: 19.7, y: 27.9 };                // the golden egg stands beside the lane, the gate to the south is behind it
-const GATE_Y = 29.2, SOUTH = 61.2, DY = 29.5;      // old southern fence, new southern fence, offset of the cow pasture from the coop
+const STAT = { x: 19.7, y: 27.9 };                // the golden egg stands beside the lane
+const NORTH_END_Y = 29.2, SOUTH = 61.2, DY = 29.5; // northern upgrade boundary, southern fence, cow pasture offset
 const LANE = 17.4, REGROW = 6, GROW = 0.8;
 const IH = { corn: 0.2, egg: 0.27, bread: 0.25, milk: 0.3, cheese: 0.2, cake: 0.27 };  // height of one item in a carried tower
 const mkStore = cap => ({ n: 0, pend: 0, cap });
@@ -351,7 +351,7 @@ const PADS = [
   { id: 'basket2', x: 17.4, y: 9.2, cost: 500, icon: 'i_basket', title: 'Huge basket', req: ['boots'], msg: 'Basket +10' },
   { id: 'bakery', x: 15.2, y: 23.5, cost: 700, icon: 'i_house', title: 'Bakery', req: ['helper2'], ghost: [7.5, 21, 5.3, 5] },
   { id: 'breadStand', x: 20, y: 23, cost: 400, icon: 'i_bread', title: 'Bread stand', req: ['bakery'] },
-  { id: 'statue', x: 17.4, y: 25.9, cost: 2000, icon: 'i_trophy', title: 'Golden egg', req: ['breadStand'], msg: 'The gate is open!' },
+  { id: 'statue', x: 17.4, y: 25.9, cost: 2000, icon: 'i_trophy', title: 'Golden egg', req: ['breadStand'], msg: 'South farm unlocked!' },
   // repeatable upgrades: each purchase raises the level and the next one costs more
   { id: 'hens', x: 17.4, y: 2.0, costs: [500, 900, 1500, 2400], icon: 'i_chicken', title: 'Buy chickens', req: ['chickens'], msg: 'Chickens +2' },
   { id: 'cornCap', x: 20, y: 11.3, costs: [300, 700, 1400], icon: 'i_corn', title: 'Bigger corn stand', req: ['eggStand'], msg: 'Room +12' },
@@ -390,7 +390,7 @@ PADS.forEach(p => { if (p.costs) { p.lvl = 0; p.cost = p.costs[0]; } p.paid = 0;
 function gateLeft(p) {
   if (p.id !== 'statue' && p.id !== 'season') return 0;
   let n = 0;
-  for (const q of PADS) if (q !== p && !q.done && (p.id === 'season' ? q.id !== 'statue' : q.y < GATE_Y && q.id !== 'season')) n += q.costs ? q.costs.length - q.lvl : 1;
+  for (const q of PADS) if (q !== p && !q.done && (p.id === 'season' ? q.id !== 'statue' : q.y < NORTH_END_Y && q.id !== 'season')) n += q.costs ? q.costs.length - q.lvl : 1;
   return n;
 }
 const padVisible = p => !p.done && p.req.every(id => U.has(id)) && gateLeft(p) === 0;
@@ -404,8 +404,6 @@ const OBST = [
   { on: () => true, r: [21.05, 12.4, 23, 15.6] },
   { on: () => U.has('breadStand'), r: [21.05, 21.4, 23, 24.6] },
   { on: () => U.has('statue'), r: [STAT.x - 0.7, STAT.y - 0.7, STAT.x + 0.7, STAT.y + 0.7] },
-  { on: () => U.has('statue'), r: [-1, GATE_Y - 0.2, 16.25, GATE_Y + 0.2] },
-  { on: () => U.has('statue'), r: [18.55, GATE_Y - 0.2, 23, GATE_Y + 0.2] },
   { on: () => U.has('cows'), r: [6.8, 1.8 + DY, 14.3, 7.75 + DY] },
   { on: () => U.has('dairy'), r: [7.3, 46.8, 14.3, 52.2] },
   { on: () => U.has('pastry'), r: [7.3, 53.8, 14.3, 59.2] },
@@ -500,7 +498,7 @@ function follow(ch, sp, dt) {
   return false;
 }
 function collide(p) {
-  const R = 0.32; p.x = clamp(p.x, 0.45, 21.55); p.y = clamp(p.y, 0.45, U.has('statue') ? SOUTH - 0.45 : GATE_Y - 0.45);
+  const R = 0.32; p.x = clamp(p.x, 0.45, 21.55); p.y = clamp(p.y, 0.45, SOUTH - 0.45);
   for (const o of OBST) {
     if (!o.on()) continue; const a = o.r[0], b = o.r[1], c = o.r[2], d = o.r[3];
     if (p.x > a - R && p.x < c + R && p.y > b - R && p.y < d + R) {
@@ -574,7 +572,7 @@ function unlock(pad, fx) {
     case 'basket2': S.cap += 10; break;
     case 'bakery': bakery.born = born; break;
     case 'breadStand': stands.bread.born = born; break;
-    case 'statue': statueBorn = born; if (fx) gateOpen(); break;
+    case 'statue': statueBorn = born; if (fx) unlockSouth(); break;
     case 'cows': pasture.born = born; addCows(3); break;
     case 'cows2': addCows(2); break;
     case 'fieldC': addField(FC, false); break;
@@ -595,7 +593,7 @@ function unlock(pad, fx) {
     save();
   }
 }
-function gateOpen() { S.confT = 3; sfx.win(); floatText(17.4, GATE_Y, 2.6, 'New part of the farm!', '#fff7b0', 20); }
+function unlockSouth() { S.confT = 3; sfx.win(); floatText(STAT.x, STAT.y, 2.6, 'South farm unlocked!', '#fff7b0', 20); }
 // seasons: finishing the farm earns a golden feather; a new season rebuilds the farm with higher prices
 function showWin() {
   const n = S.feathers + 1;
@@ -1243,11 +1241,6 @@ function drawStatue() {
   g.fillStyle = gr; E(g, px, py - 23 + b, 16, 21);
   g.fillStyle = 'rgba(255,255,255,.7)'; E(g, px - 6, py - 31 + b, 3.4, 6.5, -0.4);
 }
-function drawGate() {
-  ctx.lineCap = 'round'; ctx.strokeStyle = '#9a6634'; ctx.lineWidth = 6; LN(16.3, GATE_Y, 0, 16.3, GATE_Y, 2.5); LN(18.5, GATE_Y, 0, 18.5, GATE_Y, 2.5);
-  ctx.strokeStyle = '#c08a4e'; ctx.lineWidth = 7; LN(16.1, GATE_Y, 2.5, 18.7, GATE_Y, 2.5);
-  spr(SPR.i_trophy, PX(17.4, GATE_Y), PY(17.4, GATE_Y, 2.95), 0.8);
-}
 function drawCow(c) {
   const g = ctx, px = PX(c.x, c.y), py = PY(c.x, c.y), hop = c.lay > 0 ? Math.sin((0.5 - c.lay) / 0.5 * Math.PI) * 3 : 0;
   const spot = c.v === 1 ? '#8a5a3a' : '#3b2f2a';
@@ -1311,9 +1304,7 @@ function fenceSeg(xa, ya, xb, yb, kind, on, endPost) {
 function buildWorld() {
   addField(FA, true);
   // farm perimeter
-  const gateShut = () => !U.has('statue');
-  for (let x = 0; x < 22; x++) { fenceSeg(x, 0, x + 1, 0, 'wood'); fenceSeg(x, GATE_Y, x + 1, GATE_Y, 'wood', x === 16 || x === 17 ? gateShut : null, x === 21); fenceSeg(x, SOUTH, x + 1, SOUTH, 'wood', null, x === 21); }
-  addStatic(17.4 + GATE_Y, 17.4, GATE_Y, drawGate, () => U.has('statue'));
+  for (let x = 0; x < 22; x++) { fenceSeg(x, 0, x + 1, 0, 'wood'); fenceSeg(x, SOUTH, x + 1, SOUTH, 'wood', null, x === 21); }
   for (let y = 0; y < 61; y++) fenceSeg(0, y, 0, y + 1, 'wood');
   fenceSeg(0, 61, 0, SOUTH, 'wood');
   for (let y = 0; y < 61; y++) fenceSeg(22, y, 22, y + 1, 'picket', () => !standList.some(st => U.has(st.id) && y + 1 > st.c - 1.6 && y < st.c + 1.6) && !(U.has('truck') && y + 1 > TY - 1.1 && y < TY + 1.1));
@@ -1421,8 +1412,7 @@ function drawGround() {
   g.fillStyle = 'rgba(255,255,255,.05)';
   for (let x = 0; x < 22; x += 2) for (let y = 0; y < 60; y += 2) if (((x + y) >> 1) & 1) g.fillRect(x, y, 2, 2);
   // paths
-  const south = U.has('statue');
-  g.fillStyle = '#e8d2a0'; RF(g, 16.6, 0.8, 1.6, south ? 59.9 : 27.7, 0.7); RF(g, 13.5, 13.3, 3.6, 1.4, 0.5);
+  g.fillStyle = '#e8d2a0'; RF(g, 16.6, 0.8, 1.6, 59.9, 0.7); RF(g, 13.5, 13.3, 3.6, 1.4, 0.5);
   for (const st of standList) if (U.has(st.id)) RF(g, 17.7, st.c - 0.7, 3.7, 1.4, 0.5);
   if (U.has('coop')) { RF(g, 14.2, 2.7, 2.9, 1.4, 0.5); RF(g, 14.2, 5.3, 2.9, 1.4, 0.5); }
   if (U.has('bakery')) { RF(g, 14.2, 21.5, 2.9, 1.4, 0.5); RF(g, 14.2, 24.1, 2.9, 1.4, 0.5); }
@@ -1433,7 +1423,6 @@ function drawGround() {
   fieldDecal(FA); if (U.has('fieldB')) fieldDecal(FB); if (U.has('fieldC')) fieldDecal(FC);
   if (U.has('cows')) { g.fillStyle = '#a9dc6c'; RF(g, 7, 2 + DY, 6, 5.5, 0.3); g.fillStyle = 'rgba(60,120,30,.14)'; for (let i = 0; i < 5; i++) g.fillRect(7.3 + i * 1.2, 2.3 + DY, 0.5, 4.9); }
   for (const b of procs) if (U.has(b.id)) { g.fillStyle = '#d9cdb6'; RF(g, 7.1, b.y0 - 0.4, 7.3, 5.8, 0.4); }
-  if (!south) { g.fillStyle = 'rgba(30,75,40,.3)'; g.fillRect(-0.25, GATE_Y + 0.25, 22.5, SOUTH - GATE_Y); }
   if (U.has('season')) { g.fillStyle = S.spot ? 'rgba(255,213,74,.75)' : 'rgba(255,213,74,.45)'; RF(g, 16.5, 58.7, 1.8, 1.8, 0.35); g.strokeStyle = '#fff3b0'; g.lineWidth = 0.09; RR(g, 16.5, 58.7, 1.8, 1.8, 0.35); g.stroke(); }
   if (U.has('coop')) { g.fillStyle = '#e6cf86'; RF(g, 7, 2, 6, 5.5, 0.3); g.fillStyle = 'rgba(150,110,30,.16)'; for (let i = 0; i < 5; i++) g.fillRect(7.3 + i * 1.2, 2.3, 0.5, 4.9); }
   if (U.has('bakery')) { g.fillStyle = '#d9cdb6'; RF(g, 7.1, 20.6, 7.3, 5.8, 0.4); }
