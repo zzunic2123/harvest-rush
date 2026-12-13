@@ -222,11 +222,6 @@ function buildSprites() {
     g.fillStyle = '#8a4a44'; E(g, -2.3, 6.6, 1, 1.4); E(g, 2.3, 6.6, 1, 1.4);
     g.fillStyle = '#222'; E(g, -3.6, -1.6, 1.3, 1.6); E(g, 3.8, -1.6, 1.3, 1.6);
   });
-  SPR.i_truck = icon(g => {
-    g.fillStyle = '#ffffff'; RF(g, -13, -8, 16, 13, 2); g.fillStyle = '#dfe5ea'; g.fillRect(-13, 2, 16, 3);
-    g.fillStyle = '#e8584c'; RF(g, 3, -3.5, 10, 8.5, 2.2); g.fillStyle = '#a6dcf2'; RF(g, 6.5, -2, 5, 3.6, 1);
-    g.fillStyle = '#2e2e36'; E(g, -7, 6.5, 3.4, 3.4); E(g, 7, 6.5, 3.4, 3.4); g.fillStyle = '#c9ccd4'; E(g, -7, 6.5, 1.3, 1.3); E(g, 7, 6.5, 1.3, 1.3);
-  });
   SPR.i_feather = icon(g => {
     g.rotate(0.5); g.fillStyle = '#d08a00'; E(g, 0.5, -1.5, 5.4, 11);
     g.fillStyle = '#ffd54a'; E(g, 0, -2, 4.6, 10.2); g.fillStyle = '#fff3b0'; E(g, -1.6, -5, 1.4, 4.6);
@@ -298,7 +293,6 @@ const stands = {
   cake: mkStand('cakeStand', 'cake', 220, 56.5, '#e86aa6', '#c44c88', '#ffeef6', 1, 2),
 };
 const standList = [stands.corn, stands.egg, stands.bread, stands.milk, stands.cheese, stands.cake];
-const PRICE = {}; standList.forEach(st => { PRICE[st.type] = st.price; });
 const coop = { trough: mkStore(12), tray: mkStore(12), timer: 0, chickens: [], born: -9 };
 const bakery = { corn: mkStore(12), egg: mkStore(8), out: mkStore(9), timer: 0, dur: 2.6, baking: false, smoke: 0, born: -9 };
 let statueBorn = -9;
@@ -310,11 +304,6 @@ function mkProc(id, y0, need, outType, dur) {
 }
 const dairy = mkProc('dairy', 47, { milk: 2 }, 'cheese', 3.0), pastry = mkProc('pastry', 54, { bread: 1, egg: 1, milk: 1 }, 'cake', 4.0);
 const procs = [dairy, pastry];
-// the order truck: parks at the dock, wants two kinds of goods before its timer runs out, pays double
-const TY = 42;
-const truck = { id: 'truck', state: 'off', x: 27.3, y: TY, d: 0, t: 8, timer: 0, dur: 120, acc: {}, cash: [], cashX: 20, cashY: TY + 2.6, cashIn: false, born: -9, okN: 0, missN: 0 };
-const cashSpots = standList.concat([truck]);
-const ORDERS = [['corn', 'cornStand', 8, 12], ['egg', 'eggStand', 5, 8], ['bread', 'breadStand', 3, 5], ['milk', 'milkStand', 4, 6], ['cheese', 'cheeseStand', 2, 4], ['cake', 'cakeStand', 2, 3]];
 
 const zones = [
   { x: 20, y: 14, kind: 'drop', on: () => true, acc: { corn: stands.corn.store }, anchor: [21.7, 14, 1.0], dir: [1, 0] },
@@ -333,8 +322,6 @@ const zones = [
   { x: 15.2, y: 50.8, kind: 'pick', on: () => U.has('dairy'), type: 'cheese', store: dairy.out, anchor: dairy.outA, dir: [1, 0] },
   { x: 15.2, y: 55.2, kind: 'drop', on: () => U.has('pastry'), acc: pastry.ins, anchor: pastry.inA, dir: [-1, 0] },
   { x: 15.2, y: 57.8, kind: 'pick', on: () => U.has('pastry'), type: 'cake', store: pastry.out, anchor: pastry.outA, dir: [1, 0] },
-  // the dock: only the player fills orders, helpers leave it alone
-  { x: 20, y: TY, kind: 'drop', on: () => truck.state === 'parked', get acc() { return truck.acc; }, anchor: [21.7, TY, 0.5], dir: [1, 0], manual: true },
 ];
 const MILK_Z = zones[11];
 zones.forEach(z => { z.in = false; });
@@ -374,10 +361,9 @@ const PADS = [
   { id: 'fieldC', x: 10, y: 42, cost: 800, icon: 'i_plant', title: 'South field', req: ['statue'], ghost: [6.4, 38.4, 7.2, 7.2] },
   { id: 'milkStand', x: 20, y: 34, cost: 700, icon: 'i_milk', title: 'Milk stand', req: ['cows'] },
   { id: 'helper3', x: 17.4, y: 38.3, cost: 1200, icon: 'i_worker', title: 'Second mower', req: ['milkStand'], msg: 'One more mower' },
-  { id: 'truck', x: 20, y: TY, cost: 1500, icon: 'i_truck', title: 'Orders', req: ['fieldC'], msg: 'The truck pays double' },
   { id: 'dairy', x: 15.2, y: 49.5, cost: 2200, icon: 'i_house', title: 'Dairy', req: ['helper3'], ghost: [7.5, 47, 5.3, 5] },
   { id: 'cheeseStand', x: 20, y: 49.5, cost: 1500, icon: 'i_cheese', title: 'Cheese stand', req: ['dairy'] },
-  { id: 'basket3', x: 17.4, y: 46.2, cost: 2000, icon: 'i_basket', title: 'Golden basket', req: ['truck'], msg: 'Basket +12' },
+  { id: 'basket3', x: 17.4, y: 46.2, cost: 2000, icon: 'i_basket', title: 'Golden basket', req: ['fieldC'], msg: 'Basket +12' },
   { id: 'cows2', x: 17.4, y: 31.2, cost: 1800, icon: 'i_cow', title: 'More cows', req: ['dairy'], msg: 'Cows +2' },
   { id: 'helper4', x: 17.4, y: 53.0, cost: 2500, icon: 'i_carrier', title: 'Second carrier', req: ['cheeseStand'], msg: 'One more carrier' },
   { id: 'pastry', x: 15.2, y: 56.5, cost: 4500, icon: 'i_house', title: 'Pastry shop', req: ['helper4'], ghost: [7.5, 54, 5.3, 5] },
@@ -410,7 +396,6 @@ const OBST = [
   { on: () => U.has('milkStand'), r: [21.05, 32.4, 23, 35.6] },
   { on: () => U.has('cheeseStand'), r: [21.05, 47.9, 23, 51.1] },
   { on: () => U.has('cakeStand'), r: [21.05, 54.9, 23, 58.1] },
-  { on: () => U.has('truck'), r: [21.05, TY - 1.1, 23, TY + 1.1] },
 ];
 
 const plants = [], statics = [], tufts = [], helpers = [], customers = [], flyers = [], parts = [], texts = [];
@@ -514,11 +499,6 @@ function cutPlant(pt, ch) {
   fly('corn', pt.x, pt.y, 1.0, () => stackTop(ch), 0.28, () => { ch.inc--; ch.stack.push('corn'); if (ch === pl) sfx.pick(ch.stack.length); }, 0.8);
   leaves(pt.x, pt.y); if (ch === pl) sfx.cut();
 }
-// while the truck waits (or is arriving), helpers leave on the shelves what the order still needs
-function reserve(type) {
-  if (truck.state !== 'parked' && truck.state !== 'coming') return 0;
-  const st = truck.acc[type]; return st ? room(st) : 0;
-}
 function doXfer(z, ch) {
   if (z.kind === 'drop') {
     for (let i = ch.stack.length - 1; i >= 0; i--) {
@@ -532,7 +512,7 @@ function doXfer(z, ch) {
     return false;
   }
   const cap = ch === pl ? S.cap : ch.cap;
-  if (z.store.n > (ch === pl ? 0 : reserve(z.type)) && cap - ch.stack.length - ch.inc > 0) {
+  if (z.store.n > 0 && cap - ch.stack.length - ch.inc > 0) {
     z.store.n--; ch.inc++; const a = z.anchor;
     fly(z.type, a[0], a[1], a[2], () => stackTop(ch), 0.26, () => { ch.inc--; ch.stack.push(z.type); if (ch === pl) sfx.pick(ch.stack.length); }, 1.0);
     return true;
@@ -581,7 +561,6 @@ function unlock(pad, fx) {
     case 'cakeStand': stands.cake.born = born; break;
     case 'helper3': helpers.push(mkHelper('harv', pad.x, pad.y, { x: 16.5, y: 37.6 })); break;
     case 'helper4': helpers.push(mkHelper('carry', pad.x, pad.y, { x: 16.5, y: 45.6 })); break;
-    case 'truck': truck.born = born; truck.t = 5; break;
     case 'dairy': dairy.born = born; break;
     case 'pastry': pastry.born = born; break;
     case 'basket3': S.cap += 12; break;
@@ -693,7 +672,7 @@ function updPlayer(dt) {
   }
   // cash piles
   p.cashCd -= dt;
-  for (const st of cashSpots) {
+  for (const st of standList) {
     st.cashIn = false; if (!U.has(st.id)) continue;
     if (Math.abs(p.x - st.cashX) < 1.05 && Math.abs(p.y - st.cashY) < 1.05) {
       st.cashIn = true;
@@ -834,39 +813,6 @@ function updProcs(dt) {
     }
   }
 }
-function newOrder() {
-  let av = ORDERS.filter(o => U.has(o[1]));
-  if (av.length > 3) av = av.filter(o => o[0] !== 'corn');
-  av = av.map(o => [Math.random(), o]).sort((a, b) => a[0] - b[0]).slice(0, 2);
-  truck.acc = {}; for (const e of av) truck.acc[e[1][0]] = mkStore(rint(e[1][2], e[1][3]));
-  truck.state = 'coming'; truck.y = TY - 34; truck.timer = truck.dur;
-}
-function finishOrder(ok) {
-  let v = 0; for (const t in truck.acc) v += truck.acc[t].n * PRICE[t];
-  v = Math.round(v * mult() * (ok ? 2 : 1));
-  if (v > 0) {
-    const n = clamp(Math.ceil(v / 80), 1, 14), each = Math.floor(v / n);
-    for (let i = 0; i < n; i++) { const val = i < n - 1 ? each : v - each * (n - 1); fly('cash', 21.7, TY, 0.9, () => cashPos(truck, truck.cash.length), 0.34 + i * 0.05, () => addCash(truck, val), 1.3); }
-  }
-  floatText(20.4, TY, 2.6, ok ? 'Order filled! x2' : 'The truck left', ok ? '#b8ff9a' : '#ffd0c0', 17);
-  if (ok) { sfx.unlock(); burst(21.7, TY); }
-  if (ok) truck.okN++; else truck.missN++;
-  truck.acc = {}; truck.state = 'leaving';
-}
-function updTruck(dt) {
-  const t = truck; if (!U.has('truck')) return;
-  if (t.state === 'off') { t.t -= dt; if (t.t <= 0) newOrder(); }
-  else if (t.state === 'coming') {
-    t.y = Math.min(TY, t.y + Math.max(2.5, Math.min(11, (TY - t.y) * 2.2 + 1)) * dt);
-    if (t.y >= TY) { t.state = 'parked'; floatText(20.4, TY, 2.6, 'Order!', '#ffe27a', 17); if (dist(20, TY, pl.x, pl.y) < 14) sfx.sale(); }
-  } else if (t.state === 'parked') {
-    t.timer -= dt; let done = true, pend = false;
-    for (const k in t.acc) { const st = t.acc[k]; if (st.n < st.cap) done = false; if (st.pend > 0) pend = true; }
-    if (done) finishOrder(true); else if (t.timer <= 0 && !pend) finishOrder(false);
-  } else { t.y += Math.min(11, (t.y - TY) * 2.2 + 2) * dt; if (t.y > TY + 36) { t.state = 'off'; t.t = rnd(22, 36); } }
-  t.d = t.x + t.y + 1.5;
-}
-
 function spawnCustomer(st, slot) {
   const fromTop = Math.random() < 0.5, sy0 = st.c - 1.0 + slot * 1.0;
   const far = rnd(8, 11);
@@ -920,7 +866,7 @@ function route(h, tx, ty) {
 function bestDrop(type) {
   let best = null, br = 2;
   for (const z of zones) {
-    if (z.kind !== 'drop' || z.manual || !z.on()) continue; const st = z.acc[type]; if (!st || room(st) <= 0) continue;
+    if (z.kind !== 'drop' || !z.on()) continue; const st = z.acc[type]; if (!st || room(st) <= 0) continue;
     const r = (st.n + st.pend) / st.cap; if (r < br) { br = r; best = z; }
   }
   return best;
@@ -950,7 +896,7 @@ function decide(h) {
     return;
   }
   let best = null, bn = 1;
-  for (const z of zones) if (z.kind === 'pick' && z.on() && z.store.n - reserve(z.type) > bn && bestDrop(z.type)) { best = z; bn = z.store.n - reserve(z.type); }
+  for (const z of zones) if (z.kind === 'pick' && z.on() && z.store.n > bn && bestDrop(z.type)) { best = z; bn = z.store.n; }
   if (best) { h.job = 'pick'; h.zone = best; h.xw = 0; route(h, best.x, best.y); }
   else if (dist(h.x, h.y, h.home.x, h.home.y) > 0.5) { h.job = 'home'; route(h, h.home.x, h.home.y); }
   else h.wait = 0.4;
@@ -1005,7 +951,6 @@ function computeGoal() {
   let best = null;
   for (const pad of PADS) if (padVisible(pad) && S.money >= pad.cost - pad.paid && (!best || pad.cost < best.cost)) best = pad;
   if (best) return { x: best.x, y: best.y, z: 3.75, t: 'Unlock: ' + best.title + ' (stand on the pad)' };
-  if (truck.state === 'parked') return { x: 20, y: TY, z: 1.2, t: 'The truck is waiting for its order', soft: true };
   if (U.has('helper1')) return null;
   const has = t => p.stack.includes(t), full = S.cap - p.stack.length - p.inc <= 0;
   const cornTarget = () => (U.has('coop') && coop.trough.n + coop.trough.pend < 6)
@@ -1038,7 +983,7 @@ function updHud(dt) {
 
 function update(dt) {
   time += dt;
-  updPlayer(dt); updPlants(dt); updCoop(dt); updBakery(dt); updPasture(dt); updProcs(dt); updTruck(dt); updStands(dt); updHelpers(dt); updFx(dt);
+  updPlayer(dt); updPlants(dt); updCoop(dt); updBakery(dt); updPasture(dt); updProcs(dt); updStands(dt); updHelpers(dt); updFx(dt);
   const k = Math.min(1, dt * 5);
   cam.x += (pl.x + pl.vx * 0.22 - cam.x) * k; cam.y += (pl.y + pl.vy * 0.22 - cam.y) * k;
   updHud(dt);
@@ -1264,27 +1209,6 @@ function drawCow(c) {
   g.fillStyle = '#222'; E(g, hx + 0.6, hy - 1.3, 0.95, 1.05);
   g.restore();
 }
-function drawDock() {
-  BOX(21.2, TY - 1, 22.2, TY + 1, 0, 0.3, '#d9ae72', '#a97a43', '#c08f52');
-  ctx.strokeStyle = 'rgba(90,55,20,.35)'; ctx.lineWidth = 1; for (let i = 1; i < 4; i++) LN(21.2, TY - 1 + i * 0.5, 0.3, 22.2, TY - 1 + i * 0.5, 0.3);
-  let k = 0; for (const t in truck.acc) { pile(t, truck.acc[t].n, 21.45, TY - 0.6 + k * 0.9, 0.3, 2, 0.42, 2, 0.3, IH[t]); k++; }
-  const sxp = PX(21.7, TY - 1.3), top = PY(21.7, TY - 1.3, 2.15), bot = PY(21.7, TY - 1.3, 0);
-  ctx.strokeStyle = '#8a5a2c'; ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(sxp, bot); ctx.lineTo(sxp, top + 10); ctx.stroke();
-  ctx.fillStyle = '#5b6b84'; E(ctx, sxp, top, 15.5, 15.5); ctx.fillStyle = '#fffaf0'; E(ctx, sxp, top, 12.5, 12.5);
-  spr(SPR.i_truck, sxp, top, 0.72);
-}
-function drawTruck() {
-  const y = truck.y, g = ctx;
-  Q(26.3, y - 2.1, 0, 28.4, y - 2.1, 0, 28.4, y + 2.0, 0, 26.3, y + 2.0, 0, 'rgba(0,0,0,.16)');
-  g.fillStyle = '#2e2e36'; E(g, PX(28.15, y - 1.2), PY(28.15, y - 1.2, 0.28), 7.5, 9); E(g, PX(28.15, y + 1.15), PY(28.15, y + 1.15, 0.28), 7.5, 9);
-  BOX(26.5, y - 1.9, 28.1, y + 0.75, 0.42, 2.05, '#ffffff', '#dfe5ea', '#eef2f5');
-  Q(28.1, y - 1.6, 0.9, 28.1, y + 0.45, 0.9, 28.1, y + 0.45, 1.55, 28.1, y - 1.6, 1.55, '#ffd54a');
-  BOX(26.6, y + 0.75, 28.0, y + 1.85, 0.42, 1.5, '#f0685c', '#c4433a', '#d94f44');
-  Q(28.0, y + 0.95, 0.95, 28.0, y + 1.7, 0.95, 28.0, y + 1.7, 1.36, 28.0, y + 0.95, 1.36, '#a6dcf2');
-  Q(26.75, y + 1.85, 0.95, 27.85, y + 1.85, 0.95, 27.85, y + 1.85, 1.36, 26.75, y + 1.85, 1.36, '#a6dcf2');
-}
-truck.draw = drawTruck;
-
 // ---------- drawing: static scenery ----------
 function addStatic(d, x, y, draw, on) { statics.push({ d, px: PX(x, y), py: PY(x, y), draw, on }); }
 function fenceSeg(xa, ya, xb, yb, kind, on, endPost) {
@@ -1307,7 +1231,7 @@ function buildWorld() {
   for (let x = 0; x < 22; x++) { fenceSeg(x, 0, x + 1, 0, 'wood'); fenceSeg(x, SOUTH, x + 1, SOUTH, 'wood', null, x === 21); }
   for (let y = 0; y < 61; y++) fenceSeg(0, y, 0, y + 1, 'wood');
   fenceSeg(0, 61, 0, SOUTH, 'wood');
-  for (let y = 0; y < 61; y++) fenceSeg(22, y, 22, y + 1, 'picket', () => !standList.some(st => U.has(st.id) && y + 1 > st.c - 1.6 && y < st.c + 1.6) && !(U.has('truck') && y + 1 > TY - 1.1 && y < TY + 1.1));
+  for (let y = 0; y < 61; y++) fenceSeg(22, y, 22, y + 1, 'picket', () => !standList.some(st => U.has(st.id) && y + 1 > st.c - 1.6 && y < st.c + 1.6));
   // chicken pen
   const hasCoop = () => U.has('coop');
   for (let x = 7; x < 13; x++) { fenceSeg(x, 2, x + 1, 2, 'wood', hasCoop, x === 12); fenceSeg(x, 7.5, x + 1, 7.5, 'wood', hasCoop, x === 12); }
@@ -1335,9 +1259,6 @@ function buildWorld() {
   addStatic(10.15 + 56.5, 10.15, 56.5, () => withPop(pastry.born, 10.15, 56.5, drawPastry), hasPastry);
   addStatic(13.7 + 55.2, 13.7, 55.2, () => withPop(pastry.born, 13.7, 55.2, () => drawCrate(33, [['bread', pastry.ins.bread], ['egg', pastry.ins.egg], ['milk', pastry.ins.milk]])), hasPastry);
   addStatic(13.7 + 57.8, 13.7, 57.8, () => withPop(pastry.born, 13.7, 57.8, () => drawShelf(33, 'cake', pastry.out, '#ffe3ef', '#c44c88', '#e86aa6')), hasPastry);
-  // order dock
-  addStatic(21.7 + TY, 21.7, TY, () => withPop(truck.born, 21.7, TY, drawDock), () => U.has('truck'));
-  addStatic(truck.cashX + truck.cashY + 0.4, truck.cashX, truck.cashY, () => drawCash(truck), () => U.has('truck') && truck.cash.length > 0);
   // stands and their cash piles
   for (const st of standList) {
     addStatic(21.7 + st.c, 21.7, st.c, () => withPop(st.born, 21.7, st.c, () => drawStand(st)), () => U.has(st.id));
@@ -1418,7 +1339,6 @@ function drawGround() {
   if (U.has('bakery')) { RF(g, 14.2, 21.5, 2.9, 1.4, 0.5); RF(g, 14.2, 24.1, 2.9, 1.4, 0.5); }
   if (U.has('cows')) { RF(g, 14.2, 2.7 + DY, 2.9, 1.4, 0.5); RF(g, 14.2, 5.3 + DY, 2.9, 1.4, 0.5); }
   for (const b of procs) if (U.has(b.id)) { RF(g, 14.2, b.y0 + 0.5, 2.9, 1.4, 0.5); RF(g, 14.2, b.y0 + 3.1, 2.9, 1.4, 0.5); }
-  if (U.has('truck')) RF(g, 17.7, TY - 0.7, 3.7, 1.4, 0.5);
   if (U.has('fieldC')) { RF(g, 13.5, 41.3, 3.6, 1.4, 0.5); }
   fieldDecal(FA); if (U.has('fieldB')) fieldDecal(FB); if (U.has('fieldC')) fieldDecal(FC);
   if (U.has('cows')) { g.fillStyle = '#a9dc6c'; RF(g, 7, 2 + DY, 6, 5.5, 0.3); g.fillStyle = 'rgba(60,120,30,.14)'; for (let i = 0; i < 5; i++) g.fillRect(7.3 + i * 1.2, 2.3 + DY, 0.5, 4.9); }
@@ -1444,7 +1364,7 @@ function drawGround() {
     g.setLineDash([]);
   }
   for (const z of zones) if (z.on()) zoneDecal(z.x, z.y, z.in, z.dir, z.kind === 'pick');
-  for (const st of cashSpots) if (U.has(st.id)) {
+  for (const st of standList) if (U.has(st.id)) {
     g.fillStyle = st.cashIn ? 'rgba(43,200,255,.42)' : 'rgba(25,90,40,.3)'; RF(g, st.cashX - 0.85, st.cashY - 0.85, 1.7, 1.7, 0.3);
     g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 0.07; g.setLineDash([0.3, 0.24]); RR(g, st.cashX - 0.85, st.cashY - 0.85, 1.7, 1.7, 0.3); g.stroke(); g.setLineDash([]);
   }
@@ -1497,20 +1417,6 @@ function drawBubbles() {
     const left = gateLeft(p);
     if (left) { const t = 'Buy everything else first: ' + left; g.font = '800 12px ' + FONT; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(20,50,25,.75)'; g.strokeText(t, px, py - 25); g.fillStyle = '#fff'; g.fillText(t, px, py - 25); }
   }
-  if (truck.state === 'parked') {
-    const ks = Object.keys(truck.acc), w = ks.length * 46 + 12, px = PX(21.7, TY), py = PY(21.7, TY, 2.9);
-    g.fillStyle = 'rgba(0,0,0,.18)'; RF(g, px - w / 2, py - 15, w, 38, 10);
-    g.fillStyle = '#fff'; RF(g, px - w / 2, py - 17, w, 38, 10); TRI(g, px - 5, py + 20, px + 5, py + 20, px, py + 27);
-    g.font = '800 14px ' + FONT;
-    ks.forEach((k, i) => {
-      const x = px - w / 2 + 19 + i * 46, st = truck.acc[k], rem = st.cap - st.n;
-      spr(SPR['i_' + k], x, py - 3, 0.62);
-      g.fillStyle = rem > 0 ? '#3a2a1e' : '#2f9d44'; g.fillText(rem > 0 ? String(rem) : 'OK', x + 19, py - 2);
-    });
-    const f = Math.max(0, truck.timer / truck.dur);
-    g.fillStyle = '#e6e0d2'; RF(g, px - w / 2 + 8, py + 11, w - 16, 5, 2.5);
-    g.fillStyle = f < 0.25 ? '#e2483c' : '#3fae4a'; RF(g, px - w / 2 + 8, py + 11, Math.max(5, (w - 16) * f), 5, 2.5);
-  }
   if (goalNow) {
     const px = PX(goalNow.x, goalNow.y), py = PY(goalNow.x, goalNow.y, goalNow.z) + Math.sin(time * 5) * 4;
     g.save(); g.translate(px, py); g.beginPath();
@@ -1560,7 +1466,6 @@ function render() {
   for (const c of customers) { const px = PX(c.x, c.y), py = PY(c.x, c.y); if (px > vx0 - 30 && px < vx1 + 30 && py > vy0 - 10 && py < vy1 + 70) list.push(c); }
   if (U.has('coop')) for (const c of coop.chickens) list.push(c);
   if (U.has('cows')) for (const c of pasture.cows) list.push(c);
-  if (truck.state !== 'off') list.push(truck);
   list.sort((a, b) => a.d - b.d);
   for (let i = 0; i < list.length; i++) list[i].draw();
   drawFx(); drawBubbles();
@@ -1600,7 +1505,7 @@ $('cont').addEventListener('click', () => { $('win').hidden = true; });
 $('next').addEventListener('click', newSeason);
 if (S.feathers > 0) { $('fea').hidden = false; $('feaTxt').textContent = S.feathers + ' · prices +' + S.feathers * 25 + '%'; }
 // handle for testing from the console: __farm.sim(2) advances the game by two seconds
-window.__farm = { gateLeft, S, U, pl, PADS, stands, standList, cashSpots, coop, bakery, pasture, dairy, pastry, truck, plants, helpers, customers, zones, joy, reset, padVisible, room, unlock, newSeason,
+window.__farm = { gateLeft, S, U, pl, PADS, stands, standList, coop, bakery, pasture, dairy, pastry, plants, helpers, customers, zones, joy, reset, padVisible, room, unlock, newSeason,
   sim(sec) { for (let i = 0, n = Math.round(sec * 60); i < n; i++) update(1 / 60); render(); },
   tick(n) { for (let i = 0; i < n; i++) update(1 / 60); }, now: () => time };
 requestAnimationFrame(frame);
