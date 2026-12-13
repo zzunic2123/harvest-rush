@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#7cc04a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Harvest Rush</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237cc04a'/%3E%3Cellipse cx='16' cy='17' rx='8' ry='10' fill='%23ffd54a'/%3E%3Cellipse cx='13' cy='13' rx='2.2' ry='3.4' fill='%23fff3b0'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#7cc04a;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{position:fixed;inset:0;font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:800;color:#fff}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.pill{display:flex;align-items:center;gap:8px;background:rgba(18,44,22,.62);border-radius:999px;line-height:1;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+#top{position:fixed;left:calc(env(safe-area-inset-left) + 10px);top:calc(env(safe-area-inset-top) + 10px);display:flex;flex-direction:column;gap:6px;pointer-events:none;align-items:flex-start}
+#money{font-size:22px;padding:6px 16px 6px 8px;min-width:96px}
+#money.bump{animation:bump .18s ease-out}
+@keyframes bump{50%{transform:scale(1.12)}}
+.bill{width:32px;height:21px;border-radius:5px;background:#62cf58;border:2px solid #2f8f3d;position:relative;display:inline-block;flex:none}
+.bill::after{content:"";position:absolute;inset:3px 9px;border-radius:50%;background:#e2fbd2}
+#cap{font-size:14px;padding:5px 12px 5px 8px}
+#cap.full{background:rgba(190,50,40,.8)}
+#fea{font-size:14px;padding:5px 12px 5px 8px}
+#fea[hidden]{display:none}
+.fth{width:10px;height:18px;border-radius:60% 60% 40% 40%;background:#ffd54a;border:2px solid #d08a00;display:inline-block;flex:none;transform:rotate(18deg)}
+.bsk{width:18px;height:14px;border-radius:3px 3px 7px 7px;background:#b9823f;border:2px solid #7a4f22;display:inline-block;flex:none}
+#btns{position:fixed;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 10px);display:flex;gap:8px}
+#btns button{width:42px;height:42px;border-radius:50%;border:0;background:rgba(18,44,22,.62);color:#fff;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+#btns button:active{transform:scale(.92)}
+#btns svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#snd .off{display:none}
+#snd.muted .on{display:none}
+#snd.muted .off{display:block}
+#goal{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 92px);transform:translateX(-50%);padding:8px 16px;font-size:15px;white-space:nowrap;pointer-events:none;background:rgba(20,150,210,.88);transition:opacity .25s}
+#goal:empty{opacity:0}
+#hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 12%);display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none;font-size:19px;text-shadow:0 2px 0 rgba(0,0,0,.35);letter-spacing:.3px;transition:opacity .3s}
+#hint.gone{opacity:0}
+.stick{width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.55);position:relative}
+.stick b{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px;border-radius:50%;background:rgba(255,255,255,.85);animation:wig 1.6s ease-in-out infinite}
+@keyframes wig{0%,100%{transform:translate(-18px,6px)}50%{transform:translate(18px,-6px)}}
+#win{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,40,15,.45);padding:20px}
+#win[hidden]{display:none}
+.card{background:#fffaf0;color:#3a2a1e;border-radius:26px;padding:26px 24px 22px;max-width:340px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.2)}
+.card h1{margin:0 0 8px;font-size:26px;color:#d08a00}
+.card p{margin:0 0 18px;font-size:16px;font-weight:600;line-height:1.35}
+.card button{font:inherit;font-size:18px;color:#fff;background:#3fae4a;border:0;border-radius:999px;padding:12px 26px;box-shadow:0 4px 0 #2b7f35;cursor:pointer}
+.card button:active{transform:translateY(3px);box-shadow:0 1px 0 #2b7f35}
+.card button{display:block;width:100%;margin-top:10px}
+.card button.alt{background:#e9a21c;box-shadow:0 4px 0 #b97a08}
+.card button.alt:active{box-shadow:0 1px 0 #b97a08}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="top">
+  <div class="pill" id="money"><i class="bill"></i><span id="moneyTxt">0</span></div>
+  <div class="pill" id="cap"><i class="bsk"></i><span id="capTxt">0/10</span></div>
+  <div class="pill" id="fea" hidden><i class="fth"></i><span id="feaTxt"></span></div>
+</div>
+<div id="btns">
+  <button id="snd" aria-label="Sound">
+    <svg class="on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>
+    <svg class="off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>
+  </button>
+  <button id="rst" aria-label="New game">
+    <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>
+  </button>
+</div>
+<div class="pill" id="goal"></div>
+<div id="hint"><div class="stick"><b></b></div><span id="hintTxt">Drag to move</span></div>
+<div id="win" hidden><div class="card"><h1 id="winT">Season complete!</h1><p id="winP"></p><button id="next" class="alt">New season</button><button id="cont">Keep playing</button></div></div>
+<script src="game.js"></script>
+</body>
+</html>
