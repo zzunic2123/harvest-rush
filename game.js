@@ -271,10 +271,19 @@ const sfx = {
 
 // ---------- world ----------
 const U = new Set(['cornStand']);                 // unlocked things
-const S = { money: 0, shown: 0, cap: 10, speed: 5.0, won: false, started: false, confT: 0, feathers: 0, spot: false };
+const S = { money: 0, shown: 0, cap: 10, speed: 5.0, helperSpeedLevel: 0, helperCapLevel: 0, won: false, confT: 0, feathers: 0, spot: false };
 const mult = () => 1 + 0.25 * S.feathers;         // every golden feather from a finished season raises prices
 const FA = { x0: 7, x1: 13, y0: 10, y1: 18 }, FB = { x0: 1, x1: 5, y0: 10, y1: 18 }, FC = { x0: 7, x1: 13, y0: 39, y1: 45 };
 const STAT = { x: 19.7, y: 27.9 };                // the golden egg stands beside the lane
+const NORTH_SHOP = { x0: 14.5, x1: 16.4, y0: 9.7, y1: 11.3 };
+const ROOM = { x0: 12.9, x1: 14.8, y0: 28.4, y1: 30.0 };
+const UPGRADE_SPACES = [NORTH_SHOP, ROOM];
+const ROOM_PAD_IDS = new Set(['basket', 'basket2', 'basket3', 'boots', 'helper1', 'helper2', 'helper3', 'helper4', 'mowersN', 'mowersS', 'carriersN', 'carriersS']);
+const OPTIONAL_PAD_IDS = new Set(['hens', 'cornCap', 'eggCap', 'bakerySpeed', 'breadCap', 'bakeryCap', 'cows2', 'cowsMore', 'milkCap', 'cheeseCap', 'cakeCap', 'dairyCap', 'pastryCap']);
+const HELPER_SPEED_COSTS = [700, 1600, 3200], HELPER_CAP_COSTS = [800, 1800, 3400];
+const NORTH_HELPER_LEVELS = 2;
+const helperSpeed = () => 3.7 + S.helperSpeedLevel * 0.5;
+const helperCap = () => 8 + S.helperCapLevel * 2;
 const NORTH_END_Y = 29.2, SOUTH = 61.2, DY = 29.5; // northern upgrade boundary, southern fence, cow pasture offset
 const LANE = 17.4, REGROW = 6, GROW = 0.8;
 const IH = { corn: 0.2, egg: 0.27, bread: 0.25, milk: 0.3, cheese: 0.2, cake: 0.27 };  // height of one item in a carried tower
@@ -332,30 +341,30 @@ const PADS = [
   { id: 'basket', x: 17.4, y: 9.2, cost: 120, icon: 'i_basket', title: 'Bigger basket', req: ['eggStand'], msg: 'Basket +8' },
   { id: 'helper1', x: 17.4, y: 11.8, cost: 250, icon: 'i_worker', title: 'Mower', req: ['eggStand'], msg: 'The mower mows for you' },
   { id: 'fieldB', x: 3, y: 14, cost: 300, icon: 'i_plant', title: 'New field', req: ['basket'], ghost: [0.4, 9.4, 5.2, 9.2] },
-  { id: 'chickens', x: 17.4, y: 2.0, cost: 350, icon: 'i_chicken', title: 'More chickens', req: ['helper1'], msg: 'Chickens +3' },
+  { id: 'chickens', x: 15.1, y: 7.5, cost: 350, icon: 'i_chicken', title: 'More chickens', req: ['helper1'], msg: 'Chickens +3' },
   { id: 'helper2', x: 17.4, y: 16.4, cost: 450, icon: 'i_carrier', title: 'Carrier', req: ['chickens'], msg: 'The carrier stocks the stands' },
   { id: 'boots', x: 17.4, y: 19.2, cost: 400, icon: 'i_boots', title: 'Fast boots', req: ['fieldB'], msg: 'Faster walk' },
   { id: 'basket2', x: 17.4, y: 9.2, cost: 500, icon: 'i_basket', title: 'Huge basket', req: ['boots'], msg: 'Basket +10' },
   { id: 'bakery', x: 15.2, y: 23.5, cost: 700, icon: 'i_house', title: 'Bakery', req: ['helper2'], ghost: [7.5, 21, 5.3, 5] },
   { id: 'breadStand', x: 20, y: 23, cost: 400, icon: 'i_bread', title: 'Bread stand', req: ['bakery'] },
-  { id: 'statue', x: 17.4, y: 25.9, cost: 2000, icon: 'i_trophy', title: 'Golden egg', req: ['breadStand'], msg: 'South farm unlocked!' },
+  { id: 'statue', x: STAT.x, y: STAT.y, cost: 2000, icon: 'i_trophy', title: 'Golden egg', req: ['breadStand'], msg: 'South farm unlocked!' },
   // repeatable upgrades: each purchase raises the level and the next one costs more
-  { id: 'hens', x: 17.4, y: 2.0, costs: [500, 900, 1500, 2400], icon: 'i_chicken', title: 'Buy chickens', req: ['chickens'], msg: 'Chickens +2' },
-  { id: 'cornCap', x: 20, y: 11.3, costs: [300, 700, 1400], icon: 'i_corn', title: 'Bigger corn stand', req: ['eggStand'], msg: 'Room +12' },
-  { id: 'eggCap', x: 20, y: 2.3, costs: [400, 900, 1800], icon: 'i_egg', title: 'Bigger egg stand', req: ['chickens'], msg: 'Room +12' },
+  { id: 'hens', x: 15.1, y: 1.1, costs: [500, 900, 1500, 2400], icon: 'i_chicken', title: 'Buy chickens', req: ['chickens'], msg: 'Chickens +2' },
+  { id: 'cornCap', x: 20.0, y: 10.8, costs: [300, 700, 1400], icon: 'i_corn', title: 'Bigger corn stand', req: ['fieldB'], msg: 'Room +12' },
+  { id: 'eggCap', x: 19.8, y: 1.4, costs: [400, 900, 1800], icon: 'i_egg', title: 'Bigger egg stand', req: ['chickens'], msg: 'Room +12' },
   { id: 'mowersN', x: 17.4, y: 11.8, costs: [600, 1200, 2000], icon: 'i_worker', title: 'Buy a mower', req: ['helper1'], msg: 'Mower +1', up() { helpers.push(mkHelper('harv', this.x, this.y)); } },
   { id: 'mowersS', x: 17.4, y: 38.3, costs: [1500, 2500, 4000], icon: 'i_worker', title: 'Buy a mower', req: ['helper3'], msg: 'Mower +1', up() { helpers.push(mkHelper('harv', this.x, this.y, { x: 16.5, y: 37.6 })); } },
   { id: 'carriersN', x: 17.4, y: 16.4, costs: [700, 1300], icon: 'i_carrier', title: 'Buy a carrier', req: ['helper2'], msg: 'Carrier +1', up() { helpers.push(mkHelper('carry', this.x, this.y)); } },
   { id: 'carriersS', x: 17.4, y: 53.0, costs: [1800, 3000, 4500], icon: 'i_carrier', title: 'Buy a carrier', req: ['helper4'], msg: 'Carrier +1', up() { helpers.push(mkHelper('carry', this.x, this.y, { x: 16.5, y: 45.6 })); } },
-  { id: 'bakerySpeed', x: 12, y: 27.6, costs: [800, 1500], icon: 'i_bread', title: 'Faster bakery', req: ['breadStand'], msg: 'Bakes faster', up: () => { bakery.dur -= 0.65; } },
-  { id: 'breadCap', x: 20, y: 20.3, costs: [500, 900], icon: 'i_bread', title: 'Bigger bread stand', req: ['breadStand'], msg: 'Room +12', up: () => { stands.bread.store.cap += 12; } },
-  { id: 'bakeryCap', x: 17.4, y: 22.3, costs: [600, 1000], icon: 'i_house', title: 'Bigger bakery', req: ['breadStand'], msg: 'More storage', up: () => { bakery.corn.cap += 8; bakery.egg.cap += 6; bakery.out.cap += 6; } },
-  { id: 'milkCap', x: 20, y: 31.3, costs: [800, 1500], icon: 'i_milk', title: 'Bigger milk stand', req: ['milkStand'], msg: 'Room +12', up: () => { stands.milk.store.cap += 12; } },
-  { id: 'cheeseCap', x: 20, y: 46.9, costs: [1200, 2000], icon: 'i_cheese', title: 'Bigger cheese stand', req: ['cheeseStand'], msg: 'Room +12', up: () => { stands.cheese.store.cap += 12; } },
-  { id: 'cakeCap', x: 20, y: 53.95, costs: [1800, 3000], icon: 'i_cake', title: 'Bigger cake stand', req: ['cakeStand'], msg: 'Room +12', up: () => { stands.cake.store.cap += 12; } },
-  { id: 'dairyCap', x: 17.4, y: 49.5, costs: [1500, 2500], icon: 'i_house', title: 'Bigger dairy', req: ['cheeseStand'], msg: 'More storage', up: () => { dairy.ins.milk.cap += 8; dairy.out.cap += 6; } },
-  { id: 'pastryCap', x: 17.4, y: 56.5, costs: [2000, 3500], icon: 'i_house', title: 'Bigger pastry shop', req: ['cakeStand'], msg: 'More storage', up: () => { for (const t in pastry.ins) pastry.ins[t].cap += 6; pastry.out.cap += 6; } },
-  { id: 'cowsMore', x: 17.4, y: 31.2, costs: [1500, 2500, 4000], icon: 'i_cow', title: 'Buy cows', req: ['cows2'], msg: 'Cows +2' },
+  { id: 'bakerySpeed', x: 7.0, y: 27.1, costs: [800, 1500], icon: 'i_bread', title: 'Faster bakery', req: ['breadStand'], msg: 'Bakes faster', up: () => { bakery.dur -= 0.65; } },
+  { id: 'breadCap', x: 20.0, y: 19.5, costs: [500, 900], icon: 'i_bread', title: 'Bigger bread stand', req: ['breadStand'], msg: 'Room +12', up: () => { stands.bread.store.cap += 12; } },
+  { id: 'bakeryCap', x: 15.2, y: 19.8, costs: [600, 1000], icon: 'i_house', title: 'Bigger bakery', req: ['breadStand'], msg: 'More storage', up: () => { bakery.corn.cap += 8; bakery.egg.cap += 6; bakery.out.cap += 6; } },
+  { id: 'milkCap', x: 19.8, y: 30.3, costs: [800, 1500], icon: 'i_milk', title: 'Bigger milk stand', req: ['milkStand'], msg: 'Room +12', up: () => { stands.milk.store.cap += 12; } },
+  { id: 'cheeseCap', x: 20.0, y: 46.0, costs: [1200, 2000], icon: 'i_cheese', title: 'Bigger cheese stand', req: ['cheeseStand'], msg: 'Room +12', up: () => { stands.cheese.store.cap += 12; } },
+  { id: 'cakeCap', x: 20.0, y: 54.5, costs: [1800, 3000], icon: 'i_cake', title: 'Bigger cake stand', req: ['cakeStand'], msg: 'Room +12', up: () => { stands.cake.store.cap += 12; } },
+  { id: 'dairyCap', x: 15.2, y: 45.2, costs: [1500, 2500], icon: 'i_house', title: 'Bigger dairy', req: ['cheeseStand'], msg: 'More storage', up: () => { dairy.ins.milk.cap += 8; dairy.out.cap += 6; } },
+  { id: 'pastryCap', x: 15.2, y: 53.0, costs: [2000, 3500], icon: 'i_house', title: 'Bigger pastry shop', req: ['cakeStand'], msg: 'More storage', up: () => { for (const t in pastry.ins) pastry.ins[t].cap += 6; pastry.out.cap += 6; } },
+  { id: 'cowsMore', x: 15.2, y: 37.8, costs: [1500, 2500, 4000], icon: 'i_cow', title: 'Buy cows', req: ['cows2'], msg: 'Cows +2' },
   // the southern half of the farm, opened by the golden egg
   { id: 'cows', x: 15.2, y: 4.7 + DY, cost: 600, icon: 'i_cow', title: 'Pasture', req: ['statue'], ghost: [7, 2 + DY, 6, 5.5] },
   { id: 'fieldC', x: 10, y: 42, cost: 800, icon: 'i_plant', title: 'South field', req: ['statue'], ghost: [6.4, 38.4, 7.2, 7.2] },
@@ -364,20 +373,21 @@ const PADS = [
   { id: 'dairy', x: 15.2, y: 49.5, cost: 2200, icon: 'i_house', title: 'Dairy', req: ['helper3'], ghost: [7.5, 47, 5.3, 5] },
   { id: 'cheeseStand', x: 20, y: 49.5, cost: 1500, icon: 'i_cheese', title: 'Cheese stand', req: ['dairy'] },
   { id: 'basket3', x: 17.4, y: 46.2, cost: 2000, icon: 'i_basket', title: 'Golden basket', req: ['fieldC'], msg: 'Basket +12' },
-  { id: 'cows2', x: 17.4, y: 31.2, cost: 1800, icon: 'i_cow', title: 'More cows', req: ['dairy'], msg: 'Cows +2' },
+  { id: 'cows2', x: 15.2, y: 40.8, cost: 1800, icon: 'i_cow', title: 'More cows', req: ['dairy'], msg: 'Cows +2' },
   { id: 'helper4', x: 17.4, y: 53.0, cost: 2500, icon: 'i_carrier', title: 'Second carrier', req: ['cheeseStand'], msg: 'One more carrier' },
   { id: 'pastry', x: 15.2, y: 56.5, cost: 4500, icon: 'i_house', title: 'Pastry shop', req: ['helper4'], ghost: [7.5, 54, 5.3, 5] },
   { id: 'cakeStand', x: 20, y: 56.5, cost: 2500, icon: 'i_cake', title: 'Cake stand', req: ['pastry'] },
-  { id: 'season', x: 17.4, y: 59.6, cost: 8000, icon: 'i_feather', title: 'Golden feather', req: ['cakeStand'], msg: 'Season complete!' },
+  { id: 'season', x: 15.2, y: 60.2, cost: 8000, icon: 'i_feather', title: 'Golden feather', req: ['cakeStand'], msg: 'Season complete!' },
 ];
 const PADBY = {};
 PADS.forEach(p => { if (p.costs) { p.lvl = 0; p.cost = p.costs[0]; } p.paid = 0; p.done = false; p.on = false; p.acc = 0; p.fx = 0; p.half = false; PADBY[p.id] = p; });
-// the golden egg and the golden feather stay locked until everything else on their part of the farm is bought
+// Main progression and helper upgrades gate each half; capacity and production upgrades remain choices.
 function gateLeft(p) {
   if (p.id !== 'statue' && p.id !== 'season') return 0;
   let n = 0;
-  for (const q of PADS) if (q !== p && !q.done && (p.id === 'season' ? q.id !== 'statue' : q.y < NORTH_END_Y && q.id !== 'season')) n += q.costs ? q.costs.length - q.lvl : 1;
-  return n;
+  for (const q of PADS) if (q !== p && !q.done && !OPTIONAL_PAD_IDS.has(q.id) && (p.id === 'season' ? q.id !== 'statue' : q.y < NORTH_END_Y && q.id !== 'season')) n += q.costs ? q.costs.length - q.lvl : 1;
+  const helperLevels = p.id === 'statue' ? NORTH_HELPER_LEVELS : HELPER_SPEED_COSTS.length;
+  return n + Math.max(0, helperLevels - S.helperSpeedLevel) + Math.max(0, helperLevels - S.helperCapLevel);
 }
 const padVisible = p => !p.done && p.req.every(id => U.has(id)) && gateLeft(p) === 0;
 // a pad one step away is shown as a locked preview, so there is always something to look forward to
@@ -431,7 +441,7 @@ function addCows(n) {
   }
 }
 function mkHelper(kind, x, y, home) {
-  const h = { kind, home: home || { x: 16.5, y: 8.0 }, x, y, vx: 0, vy: 0, fdx: 0, fdy: 1, bx: 0, by: -0.4, fx: 1, front: true, walkT: 0, mv: 0, stack: [], sway: [], inc: 0, cap: 8, state: 'idle', job: '', path: [], wait: 0.6, cutT: 0, cutCd: 0, tp: null, zone: null, xfer: 0, xw: 0, d: 0, born: time };
+  const h = { kind, home: home || { x: 16.5, y: 8.0 }, x, y, vx: 0, vy: 0, fdx: 0, fdy: 1, bx: 0, by: -0.4, fx: 1, front: true, walkT: 0, mv: 0, stack: [], sway: [], inc: 0, cap: helperCap(), state: 'idle', job: '', path: [], wait: 0.6, cutT: 0, cutCd: 0, tp: null, zone: null, xfer: 0, xw: 0, d: 0, born: time };
   h.draw = () => drawChar(h, kind === 'harv' ? HARV_LOOK : CARRY_LOOK);
   return h;
 }
@@ -535,7 +545,7 @@ function unlock(pad, fx) {
     else if (pad.id === 'cornCap') stands.corn.store.cap += 12;
     else if (pad.id === 'eggCap') stands.egg.store.cap += 12;
     if (pad.lvl < pad.costs.length) { pad.cost = pad.costs[pad.lvl]; pad.paid = 0; } else { pad.done = true; pad.paid = pad.cost; }
-    if (fx) { burst(pad.x, pad.y); floatText(pad.x, pad.y, 1.8, pad.msg, '#fff', 17); sfx.unlock(); save(); }
+    if (fx) { const x = ROOM_PAD_IDS.has(pad.id) ? pl.x : pad.x, y = ROOM_PAD_IDS.has(pad.id) ? pl.y : pad.y; burst(x, y); floatText(x, y, 1.8, pad.msg, '#fff', 17); sfx.unlock(); save(); }
     return;
   }
   pad.done = true; pad.paid = pad.cost; pad.on = false; U.add(pad.id);
@@ -567,8 +577,9 @@ function unlock(pad, fx) {
     case 'season': if (fx) seasonDone(); break;
   }
   if (fx) {
-    burst(pad.x, pad.y); floatText(pad.x, pad.y, 1.8, pad.msg || pad.title + '!', '#fff', 17); sfx.unlock();
-    if (navigator.vibrate) navigator.vibrate(30);
+    const x = ROOM_PAD_IDS.has(pad.id) ? pl.x : pad.x, y = ROOM_PAD_IDS.has(pad.id) ? pl.y : pad.y;
+    burst(x, y); floatText(x, y, 1.8, pad.msg || pad.title + '!', '#fff', 17); sfx.unlock();
+    if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(30);
     save();
   }
 }
@@ -594,24 +605,115 @@ function save() {
   try {
     const p = {}; PADS.forEach(x => { if (!x.done && x.paid > 0) p[x.id] = x.paid; });
     const l = {}; PADS.forEach(x => { if (x.costs && x.lvl) l[x.id] = x.lvl; });
-    localStorage.setItem(KEY, JSON.stringify({ m: S.money, u: PADS.filter(x => x.done && !x.costs).map(x => x.id), p, l, mu: muted, f: S.feathers }));
+    localStorage.setItem(KEY, JSON.stringify({ m: S.money, u: PADS.filter(x => x.done && !x.costs).map(x => x.id), p, l, hs: S.helperSpeedLevel, hc: S.helperCapLevel, mu: muted, f: S.feathers }));
   } catch (e) { /* private mode: play without saving */ }
+}
+function importSaveFromLink() {
+  const raw = new URLSearchParams(location.hash.slice(1)).get('save');
+  if (!raw) return;
+  try {
+    const data = JSON.parse(raw);
+    if (!data || !Array.isArray(data.u) || !Number.isFinite(data.m)) return;
+    localStorage.setItem(KEY, raw);
+    history.replaceState(null, '', location.pathname + location.search);
+  } catch (e) { /* ignore an invalid transfer link */ }
 }
 function load() {
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!d) return;
     S.money = d.m | 0; S.shown = S.money; muted = !!d.mu; S.feathers = d.f | 0;
+    S.helperSpeedLevel = clamp(d.hs | 0, 0, HELPER_SPEED_COSTS.length);
+    S.helperCapLevel = clamp(d.hc | 0, 0, HELPER_CAP_COSTS.length);
     PADS.forEach(p => { if (p.costs && d.l) for (let i = Math.min(p.costs.length, d.l[p.id] | 0); i > 0; i--) unlock(p, false); });
     PADS.forEach(p => { if (p.done) return; if (d.u && d.u.includes(p.id)) unlock(p, false); else if (d.p && d.p[p.id]) { p.paid = Math.min(p.cost - 1, d.p[p.id] | 0); p.half = p.paid >= p.cost / 2; } });
     plants.forEach(p => { if (p.state === 0) { p.state = 2; p.t = 0; } });
   } catch (e) { /* ignore a broken save */ }
 }
 
+// ---------- upgrade room ----------
+const ROOM_CARDS = [
+  { id: 'basket', group: 'playerCards', name: 'Basket', icon: 'i_basket', stages: ['basket', 'basket2', 'basket3'], effect: p => '+' + ({ basket: 8, basket2: 10, basket3: 12 })[p.id] + ' carrying slots' },
+  { id: 'boots', group: 'playerCards', name: 'Walk speed', icon: 'i_boots', stages: ['boots'], effect: () => '+1.4 walk speed' },
+  { id: 'mowers', group: 'helperCards', name: 'Mowers', icon: 'i_worker', stages: ['helper1', 'mowersN', 'helper3', 'mowersS'], effect: () => '+1 mower' },
+  { id: 'carriers', group: 'helperCards', name: 'Carriers', icon: 'i_carrier', stages: ['helper2', 'carriersN', 'helper4', 'carriersS'], effect: () => '+1 carrier' },
+  { id: 'helperSpeed', group: 'helperCards', name: 'Helper speed', icon: 'i_boots', costs: HELPER_SPEED_COSTS, field: 'helperSpeedLevel', req: 'helper1', effect: () => '+0.5 helper speed' },
+  { id: 'helperCap', group: 'helperCards', name: 'Helper basket', icon: 'i_basket', costs: HELPER_CAP_COSTS, field: 'helperCapLevel', req: 'helper2', effect: () => '+2 helper slots' },
+];
+const roomButtons = new Map();
+let roomInside = false, roomMenuOpen = false, roomVisitUsed = false, roomPause = 0, roomRefreshT = 0;
+const insideUpgradeRoom = () => UPGRADE_SPACES.some(r => pl.x >= r.x0 + 0.25 && pl.x <= r.x1 + 0.2 && pl.y >= r.y0 + 0.25 && pl.y <= r.y1 - 0.15);
+
+function roomCardState(card) {
+  if (card.stages) {
+    const stages = card.stages.map(id => PADBY[id]).filter(p => U.has('statue') || p.y < NORTH_END_Y);
+    const level = stages.reduce((n, p) => n + (p.costs ? p.lvl : Number(p.done)), 0);
+    const max = stages.reduce((n, p) => n + (p.costs ? p.costs.length : 1), 0);
+    const pad = stages.find(p => !p.done);
+    const missing = pad && pad.req.find(id => !U.has(id));
+    return { level, max, pad, cost: pad ? pad.cost - pad.paid : 0, ready: !!pad && padVisible(pad), effect: pad ? card.effect(pad) : '', reason: missing ? 'Requires ' + PADBY[missing].title : '' };
+  }
+  const level = S[card.field], max = U.has('statue') ? card.costs.length : NORTH_HELPER_LEVELS;
+  const missing = !U.has(card.req);
+  return { level, max, cost: level < max ? card.costs[level] : 0, ready: level < max && !missing, effect: level < max ? card.effect() : '', reason: missing ? 'Requires ' + PADBY[card.req].title : '' };
+}
+function renderUpgradeMenu() {
+  if (!roomMenuOpen) return;
+  for (const card of ROOM_CARDS) {
+    const state = roomCardState(card), ui = roomButtons.get(card.id), maxed = state.level >= state.max;
+    ui.level.textContent = state.level + '/' + state.max;
+    ui.effect.textContent = maxed ? 'Complete' : state.effect + (state.reason ? ' · ' + state.reason : '');
+    ui.price.textContent = maxed ? 'MAX' : '$' + state.cost.toLocaleString('en-US');
+    ui.button.disabled = maxed || !state.ready || S.money < state.cost;
+    ui.button.classList.toggle('max', maxed);
+    ui.button.setAttribute('aria-label', card.name + ', level ' + ui.level.textContent + ', ' + ui.effect.textContent + ', ' + ui.price.textContent);
+  }
+}
+function buyRoomCard(id) {
+  if (!roomMenuOpen || !insideUpgradeRoom()) return false;
+  const card = ROOM_CARDS.find(c => c.id === id); if (!card) return false;
+  const state = roomCardState(card);
+  if (!state.ready || S.money < state.cost) return false;
+  S.money -= state.cost;
+  if (state.pad) { state.pad.paid = state.pad.cost; unlock(state.pad, true); }
+  else {
+    S[card.field]++;
+    if (card.field === 'helperCapLevel') for (const h of helpers) h.cap = helperCap();
+    burst(pl.x, pl.y); floatText(pl.x, pl.y, 1.8, state.effect, '#fff', 17); sfx.unlock(); save();
+  }
+  renderUpgradeMenu();
+  return true;
+}
+function closeUpgradeMenu() { roomMenuOpen = false; $('upgradeMenu').hidden = true; }
+function updateUpgradeRoom(dt) {
+  const inside = insideUpgradeRoom();
+  if (!inside) {
+    if (roomInside) closeUpgradeMenu();
+    roomPause = 0; roomVisitUsed = false;
+  } else if (!roomVisitUsed) {
+    roomPause = pl.idle > 0 && Math.hypot(pl.vx, pl.vy) < 0.25 ? roomPause + dt : 0;
+    if (roomPause >= 0.5) { roomMenuOpen = true; roomVisitUsed = true; $('upgradeMenu').hidden = false; roomRefreshT = 0; }
+  }
+  roomInside = inside;
+  if (roomMenuOpen) { roomRefreshT -= dt; if (roomRefreshT <= 0) { roomRefreshT = 0.2; renderUpgradeMenu(); } }
+}
+function initUpgradeMenu() {
+  for (const card of ROOM_CARDS) {
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'upgradeCard';
+    button.innerHTML = '<span class="upgradeIcon"><canvas width="90" height="90"></canvas></span><span class="upgradeInfo"><strong class="upgradeName"></strong><span class="upgradeLevel"></span><span class="upgradeEffect"></span></span><strong class="upgradePrice"></strong>';
+    button.querySelector('.upgradeName').textContent = card.name;
+    button.querySelector('canvas').getContext('2d').drawImage(SPR[card.icon].c, 0, 0);
+    button.addEventListener('click', () => buyRoomCard(card.id));
+    $(card.group).append(button);
+    roomButtons.set(card.id, { button, level: button.querySelector('.upgradeLevel'), effect: button.querySelector('.upgradeEffect'), price: button.querySelector('.upgradePrice') });
+  }
+  $('upgradeClose').addEventListener('click', closeUpgradeMenu);
+}
+
 // ---------- input ----------
 const joy = { active: false, id: -1, ox: 0, oy: 0, x: 0, y: 0, dx: 0, dy: 0 };
 const keys = {};
 const JR = 52;
-function begin() { if (!S.started) { S.started = true; $('hint').classList.add('gone'); } audioInit(); }
+function begin() { audioInit(); }
 cv.addEventListener('pointerdown', e => {
   begin(); if (joy.active) return;
   joy.active = true; joy.id = e.pointerId; joy.ox = joy.x = e.clientX; joy.oy = joy.y = e.clientY; joy.dx = joy.dy = 0;
@@ -630,7 +732,7 @@ cv.addEventListener('pointerup', endJoy); cv.addEventListener('pointercancel', e
 cv.addEventListener('contextmenu', e => e.preventDefault());
 // stop the phone browser from scrolling, zooming or selecting while a finger is on the game
 cv.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
-document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => { if (!e.target.closest('#upgradeMenu')) e.preventDefault(); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
 const KEYMAP = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowUp: 'u', w: 'u', W: 'u', ArrowDown: 'd', s: 'd', S: 'd' };
 addEventListener('keydown', e => { const k = KEYMAP[e.key]; if (k) { keys[k] = true; begin(); e.preventDefault(); } });
@@ -687,7 +789,7 @@ function updPlayer(dt) {
   }
   // unlock pads: stand still on one and the money flows into it
   for (const pad of PADS) {
-    if (!padVisible(pad)) { pad.on = false; continue; }
+    if (ROOM_PAD_IDS.has(pad.id) || !padVisible(pad)) { pad.on = false; continue; }
     pad.on = Math.abs(p.x - pad.x) < 1.0 && Math.abs(p.y - pad.y) < 1.0;
     if (!pad.on) pad.lock = false;   // a repeatable pad sells one level per visit: step off it to buy the next
     if (pad.on && !pad.lock && p.idle > 0.25 && S.money > 0) {
@@ -703,7 +805,7 @@ function updPlayer(dt) {
   }
   // after the season is finished, standing on the feather spot opens the new-season choice again
   if (U.has('season')) {
-    const on = Math.abs(p.x - 17.4) < 1.0 && Math.abs(p.y - 59.6) < 1.0;
+    const on = Math.abs(p.x - PADBY.season.x) < 1.0 && Math.abs(p.y - PADBY.season.y) < 1.0;
     if (!on) S.spot = false; else if (!S.spot && p.idle > 0.5 && $('win').hidden) { S.spot = true; showWin(); }
   }
   if (gainAcc > 0) { gainT -= dt; if (gainT <= 0) { floatText(p.x, p.y, 2.4, '+' + gainAcc, '#b8ff9a', 18); gainAcc = 0; } }
@@ -907,7 +1009,7 @@ function updHelpers(dt) {
     if (h.wait > 0) { h.wait -= dt; halt(h); }
     else if (h.state === 'idle') decide(h);
     else if (h.state === 'go') {
-      const arrived = follow(h, 3.7, dt);
+      const arrived = follow(h, helperSpeed(), dt);
       if (h.job === 'cut') {
         let free = h.cap - h.stack.length - h.inc;
         if (free > 0 && h.cutCd <= 0) for (const p of plants) {
@@ -944,28 +1046,6 @@ function updFx(dt) {
   if (U.has('statue') && Math.random() < dt * 3) part(STAT.x + rnd(-0.5, 0.5), STAT.y + rnd(-0.5, 0.5), rnd(0.8, 2.2), 0, 0, 0.6, 0.8, '#fff7b0', rnd(2, 4), 0, 1);
 }
 
-// ---------- goal hint ----------
-let goalNow = null, goalT = 0, goalTxt = '';
-function computeGoal() {
-  const p = pl;
-  let best = null;
-  for (const pad of PADS) if (padVisible(pad) && S.money >= pad.cost - pad.paid && (!best || pad.cost < best.cost)) best = pad;
-  if (best) return { x: best.x, y: best.y, z: 3.75, t: 'Unlock: ' + best.title + ' (stand on the pad)' };
-  if (U.has('helper1')) return null;
-  const has = t => p.stack.includes(t), full = S.cap - p.stack.length - p.inc <= 0;
-  const cornTarget = () => (U.has('coop') && coop.trough.n + coop.trough.pend < 6)
-    ? { x: 15.2, y: 3.4, z: 1.2, t: 'Feed the chickens corn' } : { x: 20, y: 14, z: 1.2, t: 'Take the corn to the stand' };
-  if (has('egg') && U.has('eggStand')) return { x: 20, y: 5, z: 1.2, t: 'Take the eggs to the stand' };
-  if (has('corn') && full) return cornTarget();
-  let cs = null; for (const st of standList) if (U.has(st.id) && st.cash.length >= 2 && (!cs || st.cash.length > cs.cash.length)) cs = st;
-  if (cs && !has('corn')) return { x: cs.cashX, y: cs.cashY, z: 1.4, t: 'Collect the cash' };
-  if (U.has('eggStand') && coop.tray.n >= 3 && !full) return { x: 15.2, y: 6.0, z: 1.2, t: 'Pick up the eggs' };
-  let np = null, bd = 1e9;
-  for (const q of plants) if (q.state === 2) { const d = dist(q.x, q.y, p.x, p.y); if (d < bd) { bd = d; np = q; } }
-  if (!np) return has('corn') ? cornTarget() : (cs ? { x: cs.cashX, y: cs.cashY, z: 1.4, t: 'Collect the cash' } : null);
-  return { x: np.x, y: np.y, z: 2.6, t: 'Mow the corn', soft: true };
-}
-
 let hudMoney = -1, hudCap = '', saveT = 0;
 function updHud(dt) {
   S.shown += (S.money - S.shown) * Math.min(1, dt * 12); if (Math.abs(S.money - S.shown) < 0.6) S.shown = S.money;
@@ -973,11 +1053,6 @@ function updHud(dt) {
   if (m !== hudMoney) { hudMoney = m; $('moneyTxt').textContent = m; }
   const n = pl.stack.length + pl.inc, c = n + '/' + S.cap;
   if (c !== hudCap) { hudCap = c; $('capTxt').textContent = c; $('cap').classList.toggle('full', n >= S.cap); }
-  goalT -= dt;
-  if (goalT <= 0) {
-    goalT = 0.25; goalNow = S.started ? computeGoal() : null;
-    const t = goalNow ? goalNow.t : ''; if (t !== goalTxt) { goalTxt = t; $('goal').textContent = t; }
-  }
   saveT += dt; if (saveT > 5) { saveT = 0; save(); }
 }
 
@@ -987,6 +1062,7 @@ function update(dt) {
   const k = Math.min(1, dt * 5);
   cam.x += (pl.x + pl.vx * 0.22 - cam.x) * k; cam.y += (pl.y + pl.vy * 0.22 - cam.y) * k;
   updHud(dt);
+  updateUpgradeRoom(dt);
 }
 
 // ---------- drawing: characters ----------
@@ -1209,6 +1285,22 @@ function drawCow(c) {
   g.fillStyle = '#222'; E(g, hx + 0.6, hy - 1.3, 0.95, 1.05);
   g.restore();
 }
+function drawUpgradeShop(r) {
+  const g = ctx, roof = 2.08;
+  BOX(r.x0, r.y0, r.x1, r.y0 + 0.23, 0.18, 1.75, '#f4e3bf', '#c49b67', '#ddba84');
+  BOX(r.x0, r.y0, r.x0 + 0.2, r.y1, 0.18, 1.35, '#eed8ac', '#b98956', '#d2a774');
+  BOX(r.x0 + 0.18, r.y0 + 0.65, r.x1 - 0.18, r.y0 + 0.91, 0.18, 0.78, '#efc77a', '#a97943', '#c39152');
+  BOX(r.x0 - 0.08, r.y0 - 0.14, r.x1 + 0.08, r.y0 + 0.45, roof - 0.32, roof, '#a8693e', '#805033', '#975b38');
+  for (let i = 0; i < 4; i++) {
+    const xa = r.x0 + (r.x1 - r.x0) * i / 4, xb = r.x0 + (r.x1 - r.x0) * (i + 1) / 4;
+    Q(xa, r.y0 + 0.45, roof - 0.08, xb, r.y0 + 0.45, roof - 0.08, xb, r.y0 + 0.98, roof - 0.48, xa, r.y0 + 0.98, roof - 0.48, i % 2 ? '#fff1cb' : '#dd8d53');
+  }
+  const sx = PX((r.x0 + r.x1) / 2, r.y0 + 0.02), sy = PY((r.x0 + r.x1) / 2, r.y0 + 0.02, roof + 0.22);
+  g.fillStyle = '#4c6335'; RF(g, sx - 33, sy - 12, 66, 25, 5);
+  g.strokeStyle = '#f6d88c'; g.lineWidth = 2; RR(g, sx - 33, sy - 12, 66, 25, 5); g.stroke();
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 16px ' + FONT;
+  g.fillStyle = '#fff9e6'; g.fillText('SHOP', sx, sy + 1);
+}
 // ---------- drawing: static scenery ----------
 function addStatic(d, x, y, draw, on) { statics.push({ d, px: PX(x, y), py: PY(x, y), draw, on }); }
 function fenceSeg(xa, ya, xb, yb, kind, on, endPost) {
@@ -1259,6 +1351,8 @@ function buildWorld() {
   addStatic(10.15 + 56.5, 10.15, 56.5, () => withPop(pastry.born, 10.15, 56.5, drawPastry), hasPastry);
   addStatic(13.7 + 55.2, 13.7, 55.2, () => withPop(pastry.born, 13.7, 55.2, () => drawCrate(33, [['bread', pastry.ins.bread], ['egg', pastry.ins.egg], ['milk', pastry.ins.milk]])), hasPastry);
   addStatic(13.7 + 57.8, 13.7, 57.8, () => withPop(pastry.born, 13.7, 57.8, () => drawShelf(33, 'cake', pastry.out, '#ffe3ef', '#c44c88', '#e86aa6')), hasPastry);
+  addStatic(NORTH_SHOP.x0 + NORTH_SHOP.y0, (NORTH_SHOP.x0 + NORTH_SHOP.x1) / 2, (NORTH_SHOP.y0 + NORTH_SHOP.y1) / 2, () => drawUpgradeShop(NORTH_SHOP));
+  addStatic(ROOM.x0 + ROOM.y0, (ROOM.x0 + ROOM.x1) / 2, (ROOM.y0 + ROOM.y1) / 2, () => drawUpgradeShop(ROOM));
   // stands and their cash piles
   for (const st of standList) {
     addStatic(21.7 + st.c, 21.7, st.c, () => withPop(st.born, 21.7, st.c, () => drawStand(st)), () => U.has(st.id));
@@ -1334,6 +1428,19 @@ function drawGround() {
   for (let x = 0; x < 22; x += 2) for (let y = 0; y < 60; y += 2) if (((x + y) >> 1) & 1) g.fillRect(x, y, 2, 2);
   // paths
   g.fillStyle = '#e8d2a0'; RF(g, 16.6, 0.8, 1.6, 59.9, 0.7); RF(g, 13.5, 13.3, 3.6, 1.4, 0.5);
+  RF(g, ROOM.x1 - 0.1, 28.7, 2.0, 0.9, 0.3);
+  g.fillStyle = '#ecdcb9'; RF(g, ROOM.x0, ROOM.y0, ROOM.x1 - ROOM.x0, ROOM.y1 - ROOM.y0, 0.35);
+  g.strokeStyle = '#a87d4c'; g.lineWidth = 0.09; RR(g, ROOM.x0, ROOM.y0, ROOM.x1 - ROOM.x0, ROOM.y1 - ROOM.y0, 0.35); g.stroke();
+  g.fillStyle = '#fff3c8'; g.strokeStyle = '#9b7a3d'; g.lineWidth = 0.07;
+  g.beginPath(); g.moveTo(14.9, 29.2); g.lineTo(15.7, 28.5); g.lineTo(15.7, 28.9); g.lineTo(16.7, 28.9);
+  g.lineTo(16.7, 29.5); g.lineTo(15.7, 29.5); g.lineTo(15.7, 29.9); g.closePath(); g.fill(); g.stroke();
+  const cy = (NORTH_SHOP.y0 + NORTH_SHOP.y1) / 2, a = NORTH_SHOP.x1 + 0.1, b = a + 0.65, c = b + 0.75;
+  g.fillStyle = '#e8d2a0'; RF(g, NORTH_SHOP.x1 - 0.1, cy - 0.35, 1.8, 0.7, 0.25);
+  g.fillStyle = '#ecdcb9'; RF(g, NORTH_SHOP.x0, NORTH_SHOP.y0, NORTH_SHOP.x1 - NORTH_SHOP.x0, NORTH_SHOP.y1 - NORTH_SHOP.y0, 0.28);
+  g.strokeStyle = '#a87d4c'; g.lineWidth = 0.08; RR(g, NORTH_SHOP.x0, NORTH_SHOP.y0, NORTH_SHOP.x1 - NORTH_SHOP.x0, NORTH_SHOP.y1 - NORTH_SHOP.y0, 0.28); g.stroke();
+  g.fillStyle = '#fff3c8'; g.strokeStyle = '#9b7a3d'; g.lineWidth = 0.07;
+  g.beginPath(); g.moveTo(a, cy); g.lineTo(b, cy - 0.5); g.lineTo(b, cy - 0.22); g.lineTo(c, cy - 0.22);
+  g.lineTo(c, cy + 0.22); g.lineTo(b, cy + 0.22); g.lineTo(b, cy + 0.5); g.closePath(); g.fill(); g.stroke();
   for (const st of standList) if (U.has(st.id)) RF(g, 17.7, st.c - 0.7, 3.7, 1.4, 0.5);
   if (U.has('coop')) { RF(g, 14.2, 2.7, 2.9, 1.4, 0.5); RF(g, 14.2, 5.3, 2.9, 1.4, 0.5); }
   if (U.has('bakery')) { RF(g, 14.2, 21.5, 2.9, 1.4, 0.5); RF(g, 14.2, 24.1, 2.9, 1.4, 0.5); }
@@ -1343,7 +1450,7 @@ function drawGround() {
   fieldDecal(FA); if (U.has('fieldB')) fieldDecal(FB); if (U.has('fieldC')) fieldDecal(FC);
   if (U.has('cows')) { g.fillStyle = '#a9dc6c'; RF(g, 7, 2 + DY, 6, 5.5, 0.3); g.fillStyle = 'rgba(60,120,30,.14)'; for (let i = 0; i < 5; i++) g.fillRect(7.3 + i * 1.2, 2.3 + DY, 0.5, 4.9); }
   for (const b of procs) if (U.has(b.id)) { g.fillStyle = '#d9cdb6'; RF(g, 7.1, b.y0 - 0.4, 7.3, 5.8, 0.4); }
-  if (U.has('season')) { g.fillStyle = S.spot ? 'rgba(255,213,74,.75)' : 'rgba(255,213,74,.45)'; RF(g, 16.5, 58.7, 1.8, 1.8, 0.35); g.strokeStyle = '#fff3b0'; g.lineWidth = 0.09; RR(g, 16.5, 58.7, 1.8, 1.8, 0.35); g.stroke(); }
+  if (U.has('season')) { const p = PADBY.season; g.fillStyle = S.spot ? 'rgba(255,213,74,.75)' : 'rgba(255,213,74,.45)'; RF(g, p.x - 0.9, p.y - 0.9, 1.8, 1.8, 0.35); g.strokeStyle = '#fff3b0'; g.lineWidth = 0.09; RR(g, p.x - 0.9, p.y - 0.9, 1.8, 1.8, 0.35); g.stroke(); }
   if (U.has('coop')) { g.fillStyle = '#e6cf86'; RF(g, 7, 2, 6, 5.5, 0.3); g.fillStyle = 'rgba(150,110,30,.16)'; for (let i = 0; i < 5; i++) g.fillRect(7.3 + i * 1.2, 2.3, 0.5, 4.9); }
   if (U.has('bakery')) { g.fillStyle = '#d9cdb6'; RF(g, 7.1, 20.6, 7.3, 5.8, 0.4); }
   // road
@@ -1357,7 +1464,7 @@ function drawGround() {
   for (const p of PADS) if (padVisible(p) && p.ghost) {
     g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 0.08; g.setLineDash([0.5, 0.4]); RR(g, p.ghost[0], p.ghost[1], p.ghost[2], p.ghost[3], 0.4); g.stroke(); g.setLineDash([]);
   }
-  for (const p of PADS) if (padTeased(p)) {
+  for (const p of PADS) if (!ROOM_PAD_IDS.has(p.id) && padTeased(p)) {
     g.fillStyle = 'rgba(20,70,25,.13)'; RF(g, p.x - 1, p.y - 1, 2, 2, 0.35);
     g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 0.07; g.setLineDash([0.3, 0.3]); RR(g, p.x - 1, p.y - 1, 2, 2, 0.35); g.stroke();
     if (p.ghost) { RR(g, p.ghost[0], p.ghost[1], p.ghost[2], p.ghost[3], 0.4); g.stroke(); }
@@ -1368,18 +1475,7 @@ function drawGround() {
     g.fillStyle = st.cashIn ? 'rgba(43,200,255,.42)' : 'rgba(25,90,40,.3)'; RF(g, st.cashX - 0.85, st.cashY - 0.85, 1.7, 1.7, 0.3);
     g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 0.07; g.setLineDash([0.3, 0.24]); RR(g, st.cashX - 0.85, st.cashY - 0.85, 1.7, 1.7, 0.3); g.stroke(); g.setLineDash([]);
   }
-  for (const p of PADS) if (padVisible(p)) padDecal(p);
-  // arrow on the ground that points from the player to the current goal
-  if (goalNow && !goalNow.soft) {
-    const dx = goalNow.x - pl.x, dy = goalNow.y - pl.y, d = Math.hypot(dx, dy);
-    if (d > 3.2) {
-      const ux = dx / d, uy = dy / d, o = 1.5 + Math.sin(time * 6) * 0.14;
-      g.save(); g.translate(pl.x + ux * o, pl.y + uy * o); g.rotate(Math.atan2(uy, ux));
-      g.beginPath(); g.moveTo(-0.5, -0.22); g.lineTo(0.05, -0.22); g.lineTo(0.05, -0.5); g.lineTo(0.62, 0); g.lineTo(0.05, 0.5); g.lineTo(0.05, 0.22); g.lineTo(-0.5, 0.22); g.closePath();
-      g.fillStyle = '#2bc8ff'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 0.08; g.lineJoin = 'round'; g.stroke();
-      g.restore();
-    }
-  }
+  for (const p of PADS) if (!ROOM_PAD_IDS.has(p.id) && padVisible(p)) padDecal(p);
   g.restore();
 }
 
@@ -1395,7 +1491,7 @@ function drawBubbles() {
     g.fillStyle = '#3a2a1e'; g.font = '800 14px ' + FONT; g.fillText(String(c.want - c.got), px + 9, py);
   }
   for (const p of PADS) {
-    if (!padVisible(p)) continue;
+    if (ROOM_PAD_IDS.has(p.id) || !padVisible(p)) continue;
     const px = PX(p.x, p.y), py = PY(p.x, p.y, 2.25) + Math.sin(time * 2.4 + p.x) * 2.5;
     if (px < vx0 - 40 || px > vx1 + 40 || py < vy0 - 40 || py > vy1 + 40) continue;
     const afford = S.money >= p.cost - p.paid;
@@ -1406,7 +1502,7 @@ function drawBubbles() {
     g.font = '800 12px ' + FONT; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(20,50,25,.75)'; g.strokeText(p.title, px, py - 28); g.fillStyle = '#fff'; g.fillText(p.title, px, py - 28);
   }
   for (const p of PADS) {
-    if (!padTeased(p)) continue;
+    if (ROOM_PAD_IDS.has(p.id) || !padTeased(p)) continue;
     const px = PX(p.x, p.y), py = PY(p.x, p.y, 2.0);
     if (px < vx0 - 40 || px > vx1 + 40 || py < vy0 - 40 || py > vy1 + 40) continue;
     g.globalAlpha = 0.6; g.fillStyle = '#c9d2c9'; E(g, px, py, 16, 16); g.fillStyle = '#eef1ea'; E(g, px, py, 13.5, 13.5);
@@ -1415,13 +1511,7 @@ function drawBubbles() {
     g.strokeStyle = '#566a59'; g.lineWidth = 2.2; g.beginPath(); g.arc(px + 10.5, py + 4.5, 3.3, Math.PI, 0); g.stroke();
     g.fillStyle = '#eef1ea'; E(g, px + 10.5, py + 8.5, 1.4, 1.4); g.globalAlpha = 1;
     const left = gateLeft(p);
-    if (left) { const t = 'Buy everything else first: ' + left; g.font = '800 12px ' + FONT; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(20,50,25,.75)'; g.strokeText(t, px, py - 25); g.fillStyle = '#fff'; g.fillText(t, px, py - 25); }
-  }
-  if (goalNow) {
-    const px = PX(goalNow.x, goalNow.y), py = PY(goalNow.x, goalNow.y, goalNow.z) + Math.sin(time * 5) * 4;
-    g.save(); g.translate(px, py); g.beginPath();
-    g.moveTo(-7, -27); g.lineTo(7, -27); g.lineTo(7, -13); g.lineTo(14, -13); g.lineTo(0, 1); g.lineTo(-14, -13); g.lineTo(-7, -13); g.closePath();
-    g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = '#2bc8ff'; g.fill(); g.restore();
+    if (left) { const t = left + ' remaining'; g.font = '800 12px ' + FONT; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(20,50,25,.75)'; g.strokeText(t, px, py - 25); g.fillStyle = '#fff'; g.fillText(t, px, py - 25); }
   }
 }
 function drawFx() {
@@ -1490,12 +1580,11 @@ function resize() {
 }
 
 // ---------- boot ----------
-buildSprites(); buildWorld(); load(); resize();
+buildSprites(); buildWorld(); importSaveFromLink(); load(); resize(); initUpgradeMenu();
 addEventListener('resize', resize); addEventListener('orientationchange', resize);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); last = performance.now(); });
 addEventListener('pagehide', save);
-if (!matchMedia('(pointer: coarse)').matches) $('hintTxt').textContent = 'Drag with the mouse or use WASD / arrows';
 $('snd').classList.toggle('muted', muted);
 $('snd').addEventListener('click', () => { muted = !muted; $('snd').classList.toggle('muted', muted); audioInit(); save(); });
 let wiped = false;
@@ -1506,6 +1595,7 @@ $('next').addEventListener('click', newSeason);
 if (S.feathers > 0) { $('fea').hidden = false; $('feaTxt').textContent = S.feathers + ' · prices +' + S.feathers * 25 + '%'; }
 // handle for testing from the console: __farm.sim(2) advances the game by two seconds
 window.__farm = { gateLeft, S, U, pl, PADS, stands, standList, coop, bakery, pasture, dairy, pastry, plants, helpers, customers, zones, joy, reset, padVisible, room, unlock, newSeason,
+  upgradeRoom: { bounds: UPGRADE_SPACES, cardState: id => roomCardState(ROOM_CARDS.find(c => c.id === id)), buy: buyRoomCard, get open() { return roomMenuOpen; } },
   sim(sec) { for (let i = 0, n = Math.round(sec * 60); i < n; i++) update(1 / 60); render(); },
   tick(n) { for (let i = 0; i < n; i++) update(1 / 60); }, now: () => time };
 requestAnimationFrame(frame);

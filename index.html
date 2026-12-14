@@ -11,9 +11,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237cc04a'/%3E%3Cellipse cx='16' cy='17' rx='8' ry='10' fill='%23ffd54a'/%3E%3Cellipse cx='13' cy='13' rx='2.2' ry='3.4' fill='%23fff3b0'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#7cc04a;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#7cc04a;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 body{position:fixed;inset:0;font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:800;color:#fff}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .pill{display:flex;align-items:center;gap:8px;background:rgba(18,44,22,.62);border-radius:999px;line-height:1;box-shadow:0 2px 0 rgba(0,0,0,.18)}
 #top{position:fixed;left:calc(env(safe-area-inset-left) + 10px);top:calc(env(safe-area-inset-top) + 10px);display:flex;flex-direction:column;gap:6px;pointer-events:none;align-items:flex-start}
 #money{font-size:22px;padding:6px 16px 6px 8px;min-width:96px}
@@ -34,13 +34,26 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #snd .off{display:none}
 #snd.muted .on{display:none}
 #snd.muted .off{display:block}
-#goal{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 92px);transform:translateX(-50%);padding:8px 16px;font-size:15px;white-space:nowrap;pointer-events:none;background:rgba(20,150,210,.88);transition:opacity .25s}
-#goal:empty{opacity:0}
-#hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 12%);display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none;font-size:19px;text-shadow:0 2px 0 rgba(0,0,0,.35);letter-spacing:.3px;transition:opacity .3s}
-#hint.gone{opacity:0}
-.stick{width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.55);position:relative}
-.stick b{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px;border-radius:50%;background:rgba(255,255,255,.85);animation:wig 1.6s ease-in-out infinite}
-@keyframes wig{0%,100%{transform:translate(-18px,6px)}50%{transform:translate(18px,-6px)}}
+#upgradeMenu{position:fixed;z-index:5;left:50%;bottom:calc(env(safe-area-inset-bottom) + 8px);transform:translateX(-50%);width:min(520px,calc(100vw - 16px));pointer-events:none}
+#upgradeMenu[hidden]{display:none}
+.upgradePanel{pointer-events:auto;background:#fff9e8;color:#35291d;border:3px solid #8a6139;border-radius:22px;box-shadow:0 8px 0 rgba(38,40,18,.28),0 18px 30px rgba(0,0,0,.24);overflow:hidden}
+.upgradeHead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 8px 16px;background:#d9e8a7;border-bottom:2px solid #a8bb76}
+.upgradeHead h2{margin:0;font-size:21px;line-height:1.15;color:#38542c}
+#upgradeClose{width:44px;height:44px;border:0;border-radius:12px;background:#fff9e8;color:#38542c;font:inherit;font-size:27px;line-height:1;cursor:pointer;touch-action:manipulation}
+.upgradeScroll{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;max-height:min(58dvh,500px);padding:0 12px 14px}
+.upgradeSection h3{margin:13px 2px 7px;font-size:15px;color:#6b563d;text-transform:uppercase;letter-spacing:.07em}
+.upgradeCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.upgradeCard{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:9px;width:100%;min-height:86px;padding:10px;border:2px solid #8caf65;border-radius:15px;background:#eff7d9;color:#2c3b25;text-align:left;font:inherit;cursor:pointer;touch-action:manipulation}
+.upgradeCard:active:not(:disabled){transform:translateY(2px)}
+.upgradeCard:disabled{filter:grayscale(.75);opacity:.62;cursor:default}
+.upgradeIcon{width:42px;height:42px;border-radius:11px;background:#fff9e8;display:grid;place-items:center}
+.upgradeIcon canvas{width:34px;height:34px}
+.upgradeInfo{display:flex;flex-direction:column;gap:3px;min-width:0}
+.upgradeName{font-size:15px;line-height:1.12}
+.upgradeLevel,.upgradeEffect{font-size:12px;font-weight:700;line-height:1.15}
+.upgradeEffect{color:#5d6748}
+.upgradePrice{align-self:center;white-space:nowrap;border-radius:10px;background:#f6d46e;color:#584017;padding:7px 8px;font-size:14px}
+.upgradeCard.max .upgradePrice{background:#d6e1ba;color:#40532d}
 #win{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,40,15,.45);padding:20px}
 #win[hidden]{display:none}
 .card{background:#fffaf0;color:#3a2a1e;border-radius:26px;padding:26px 24px 22px;max-width:340px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.2)}
@@ -69,8 +82,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>
   </button>
 </div>
-<div class="pill" id="goal"></div>
-<div id="hint"><div class="stick"><b></b></div><span id="hintTxt">Drag to move</span></div>
+<div id="upgradeMenu" hidden aria-label="Upgrade shop"><div class="upgradePanel">
+  <div class="upgradeHead"><h2>Upgrade shop</h2><button id="upgradeClose" type="button" aria-label="Close upgrades">×</button></div>
+  <div class="upgradeScroll">
+    <section class="upgradeSection"><h3>Player</h3><div class="upgradeCards" id="playerCards"></div></section>
+    <section class="upgradeSection"><h3>Helpers</h3><div class="upgradeCards" id="helperCards"></div></section>
+  </div>
+</div></div>
 <div id="win" hidden><div class="card"><h1 id="winT">Season complete!</h1><p id="winP"></p><button id="next" class="alt">New season</button><button id="cont">Keep playing</button></div></div>
 <script src="game.js"></script>
 </body>
