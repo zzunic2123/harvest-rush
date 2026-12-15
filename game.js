@@ -278,9 +278,13 @@ const STAT = { x: 19.7, y: 27.9 };                // the golden egg stands besid
 const NORTH_SHOP = { x0: 14.5, x1: 16.4, y0: 9.7, y1: 11.3 };
 const ROOM = { x0: 12.9, x1: 14.8, y0: 28.4, y1: 30.0 };
 const UPGRADE_SPACES = [NORTH_SHOP, ROOM];
-const ROOM_PAD_IDS = new Set(['basket', 'basket2', 'basket3', 'boots', 'helper1', 'helper2', 'helper3', 'helper4', 'mowersN', 'mowersS', 'carriersN', 'carriersS']);
-const OPTIONAL_PAD_IDS = new Set(['hens', 'cornCap', 'eggCap', 'bakerySpeed', 'breadCap', 'bakeryCap', 'cows2', 'cowsMore', 'milkCap', 'cheeseCap', 'cakeCap', 'dairyCap', 'pastryCap']);
-const HELPER_SPEED_COSTS = [700, 1600, 3200], HELPER_CAP_COSTS = [800, 1800, 3400];
+// upgrades bought in the shop instead of on a pad; the pads keep their position only to tell north from south
+const ROOM_PAD_IDS = new Set(['basket', 'basket2', 'basket3', 'boots', 'helper1', 'helper2', 'helper3', 'helper4', 'mowersN', 'mowersS', 'carriersN', 'carriersS',
+  'cornCap', 'eggCap', 'breadCap', 'milkCap', 'cheeseCap', 'cakeCap']);
+// faster helpers with bigger baskets shortened the southern half by about a fifth;
+// everything bought in the south costs 30% more, so a season lasts about as long as before the shop
+const southPrice = c => Math.round(c * 1.3 / 50) * 50;
+const HELPER_SPEED_COSTS = [700, 1600, southPrice(3200)], HELPER_CAP_COSTS = [800, 1800, southPrice(3400)];
 const NORTH_HELPER_LEVELS = 2;
 const helperSpeed = () => 3.7 + S.helperSpeedLevel * 0.5;
 const helperCap = () => 8 + S.helperCapLevel * 2;
@@ -380,15 +384,19 @@ const PADS = [
   { id: 'season', x: 15.2, y: 60.2, cost: 8000, icon: 'i_feather', title: 'Golden feather', req: ['cakeStand'], msg: 'Season complete!' },
 ];
 const PADBY = {};
+PADS.forEach(p => { if (p.y >= NORTH_END_Y) { if (p.costs) p.costs = p.costs.map(southPrice); else p.cost = southPrice(p.cost); } });
 PADS.forEach(p => { if (p.costs) { p.lvl = 0; p.cost = p.costs[0]; } p.paid = 0; p.done = false; p.on = false; p.acc = 0; p.fx = 0; p.half = false; PADBY[p.id] = p; });
-// Main progression and helper upgrades gate each half; capacity and production upgrades remain choices.
-function gateLeft(p) {
-  if (p.id !== 'statue' && p.id !== 'season') return 0;
-  let n = 0;
-  for (const q of PADS) if (q !== p && !q.done && !OPTIONAL_PAD_IDS.has(q.id) && (p.id === 'season' ? q.id !== 'statue' : q.y < NORTH_END_Y && q.id !== 'season')) n += q.costs ? q.costs.length - q.lvl : 1;
+// the golden egg and the golden feather stay locked until everything else on their part of the farm is bought,
+// shop upgrades included; gateParts tells how much of what is left is on the farm and how much in the shop
+function gateParts(p) {
+  const r = { farm: 0, shop: 0 };
+  if (p.id !== 'statue' && p.id !== 'season') return r;
+  for (const q of PADS) if (q !== p && !q.done && (p.id === 'season' ? q.id !== 'statue' : q.y < NORTH_END_Y && q.id !== 'season')) r[ROOM_PAD_IDS.has(q.id) ? 'shop' : 'farm'] += q.costs ? q.costs.length - q.lvl : 1;
   const helperLevels = p.id === 'statue' ? NORTH_HELPER_LEVELS : HELPER_SPEED_COSTS.length;
-  return n + Math.max(0, helperLevels - S.helperSpeedLevel) + Math.max(0, helperLevels - S.helperCapLevel);
+  r.shop += Math.max(0, helperLevels - S.helperSpeedLevel) + Math.max(0, helperLevels - S.helperCapLevel);
+  return r;
 }
+function gateLeft(p) { const r = gateParts(p); return r.farm + r.shop; }
 const padVisible = p => !p.done && p.req.every(id => U.has(id)) && gateLeft(p) === 0;
 // a pad one step away is shown as a locked preview, so there is always something to look forward to
 const padTeased = p => !p.done && !padVisible(p) && p.req.every(id => U.has(id) || padVisible(PADBY[id]));
@@ -611,11 +619,16 @@ function save() {
 function importSaveFromLink() {
   const raw = new URLSearchParams(location.hash.slice(1)).get('save');
   if (!raw) return;
+  // drop the save from the address first, so a reload or a bookmark never applies it again
+  history.replaceState(null, '', location.pathname + location.search);
   try {
     const data = JSON.parse(raw);
     if (!data || !Array.isArray(data.u) || !Number.isFinite(data.m)) return;
+    const mine = localStorage.getItem(KEY);
+    if (mine === raw) return;
+    // a farm already saved on this device is only replaced when the player agrees
+    if (mine && !confirm('This link holds another farm. Replace the farm saved on this device with it?')) return;
     localStorage.setItem(KEY, raw);
-    history.replaceState(null, '', location.pathname + location.search);
   } catch (e) { /* ignore an invalid transfer link */ }
 }
 function load() {
@@ -638,35 +651,45 @@ const ROOM_CARDS = [
   { id: 'carriers', group: 'helperCards', name: 'Carriers', icon: 'i_carrier', stages: ['helper2', 'carriersN', 'helper4', 'carriersS'], effect: () => '+1 carrier' },
   { id: 'helperSpeed', group: 'helperCards', name: 'Helper speed', icon: 'i_boots', costs: HELPER_SPEED_COSTS, field: 'helperSpeedLevel', req: 'helper1', effect: () => '+0.5 helper speed' },
   { id: 'helperCap', group: 'helperCards', name: 'Helper basket', icon: 'i_basket', costs: HELPER_CAP_COSTS, field: 'helperCapLevel', req: 'helper2', effect: () => '+2 helper slots' },
+  // a stand's card shows up once the stand is built
+  ...['corn', 'egg', 'bread', 'milk', 'cheese', 'cake'].map(t => ({ id: t + 'Stand', group: 'standCards', name: t[0].toUpperCase() + t.slice(1) + ' stand', icon: 'i_' + t, stages: [t + 'Cap'], show: () => U.has(t + 'Stand'), effect: () => '+12 room on the stand' })),
 ];
 const roomButtons = new Map();
 let roomInside = false, roomMenuOpen = false, roomVisitUsed = false, roomPause = 0, roomRefreshT = 0;
 const insideUpgradeRoom = () => UPGRADE_SPACES.some(r => pl.x >= r.x0 + 0.25 && pl.x <= r.x1 + 0.2 && pl.y >= r.y0 + 0.25 && pl.y <= r.y1 - 0.15);
 
+// level and max count every level of the card; `open` is how many of them can be bought before the golden egg
 function roomCardState(card) {
+  const egg = U.has('statue');
   if (card.stages) {
-    const stages = card.stages.map(id => PADBY[id]).filter(p => U.has('statue') || p.y < NORTH_END_Y);
-    const level = stages.reduce((n, p) => n + (p.costs ? p.lvl : Number(p.done)), 0);
-    const max = stages.reduce((n, p) => n + (p.costs ? p.costs.length : 1), 0);
+    const all = card.stages.map(id => PADBY[id]), stages = all.filter(p => egg || p.y < NORTH_END_Y);
+    const size = p => p.costs ? p.costs.length : 1;
+    const level = all.reduce((n, p) => n + (p.costs ? p.lvl : Number(p.done)), 0);
+    const max = all.reduce((n, p) => n + size(p), 0), open = stages.reduce((n, p) => n + size(p), 0);
     const pad = stages.find(p => !p.done);
     const missing = pad && pad.req.find(id => !U.has(id));
-    return { level, max, pad, cost: pad ? pad.cost - pad.paid : 0, ready: !!pad && padVisible(pad), effect: pad ? card.effect(pad) : '', reason: missing ? 'Requires ' + PADBY[missing].title : '' };
+    return { level, max, open, pad, cost: pad ? pad.cost - pad.paid : 0, ready: !!pad && padVisible(pad), effect: pad ? card.effect(pad) : '', reason: missing ? 'Requires ' + PADBY[missing].title : '' };
   }
-  const level = S[card.field], max = U.has('statue') ? card.costs.length : NORTH_HELPER_LEVELS;
+  const level = S[card.field], max = card.costs.length, open = egg ? max : NORTH_HELPER_LEVELS;
   const missing = !U.has(card.req);
-  return { level, max, cost: level < max ? card.costs[level] : 0, ready: level < max && !missing, effect: level < max ? card.effect() : '', reason: missing ? 'Requires ' + PADBY[card.req].title : '' };
+  return { level, max, open, cost: level < open ? card.costs[level] : 0, ready: level < open && !missing, effect: level < open ? card.effect() : '', reason: missing ? 'Requires ' + PADBY[card.req].title : '' };
 }
+let menuTop = 0;   // top edge of the open shop panel in CSS pixels, so the camera can keep the farmer above it
 function renderUpgradeMenu() {
   if (!roomMenuOpen) return;
   for (const card of ROOM_CARDS) {
-    const state = roomCardState(card), ui = roomButtons.get(card.id), maxed = state.level >= state.max;
+    const state = roomCardState(card), ui = roomButtons.get(card.id);
+    const maxed = state.level >= state.max, later = !maxed && state.level >= state.open;
+    ui.button.hidden = !!card.show && !card.show();
     ui.level.textContent = state.level + '/' + state.max;
-    ui.effect.textContent = maxed ? 'Complete' : state.effect + (state.reason ? ' · ' + state.reason : '');
-    ui.price.textContent = maxed ? 'MAX' : '$' + state.cost.toLocaleString('en-US');
-    ui.button.disabled = maxed || !state.ready || S.money < state.cost;
+    ui.effect.textContent = maxed ? 'Complete' : later ? 'More after the golden egg' : state.effect + (state.reason ? ' · ' + state.reason : '');
+    ui.price.textContent = maxed ? 'MAX' : later ? 'Later' : '$' + state.cost.toLocaleString('en-US');
+    ui.button.disabled = maxed || later || !state.ready || S.money < state.cost;
     ui.button.classList.toggle('max', maxed);
     ui.button.setAttribute('aria-label', card.name + ', level ' + ui.level.textContent + ', ' + ui.effect.textContent + ', ' + ui.price.textContent);
   }
+  for (const sec of document.querySelectorAll('.upgradeSection')) sec.hidden = ![...sec.querySelectorAll('.upgradeCard')].some(b => !b.hidden);
+  menuTop = $('upgradeMenu').getBoundingClientRect().top;
 }
 function buyRoomCard(id) {
   if (!roomMenuOpen || !insideUpgradeRoom()) return false;
@@ -1063,7 +1086,11 @@ function update(dt) {
   cam.x += (pl.x + pl.vx * 0.22 - cam.x) * k; cam.y += (pl.y + pl.vy * 0.22 - cam.y) * k;
   updHud(dt);
   updateUpgradeRoom(dt);
+  // with the shop open the farmer moves up the screen, so the panel never covers them
+  const oyT = roomMenuOpen && menuTop > 0 ? Math.min(H * 0.56, menuTop * 0.62) : H * 0.56;
+  camOy = camOy < 0 ? oyT : camOy + (oyT - camOy) * Math.min(1, dt * 6);
 }
+let camOy = -1;
 
 // ---------- drawing: characters ----------
 function drawStack(ch) {
@@ -1510,8 +1537,8 @@ function drawBubbles() {
     g.globalAlpha = 0.95; g.fillStyle = '#566a59'; RF(g, px + 5, py + 4, 11, 9, 2.2);
     g.strokeStyle = '#566a59'; g.lineWidth = 2.2; g.beginPath(); g.arc(px + 10.5, py + 4.5, 3.3, Math.PI, 0); g.stroke();
     g.fillStyle = '#eef1ea'; E(g, px + 10.5, py + 8.5, 1.4, 1.4); g.globalAlpha = 1;
-    const left = gateLeft(p);
-    if (left) { const t = left + ' remaining'; g.font = '800 12px ' + FONT; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(20,50,25,.75)'; g.strokeText(t, px, py - 25); g.fillStyle = '#fff'; g.fillText(t, px, py - 25); }
+    const left = gateParts(p), n = left.farm + left.shop;
+    if (n) { const t = n + ' left' + (left.shop ? ' · ' + left.shop + ' in the shop' : ''); g.font = '800 12px ' + FONT; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(20,50,25,.75)'; g.strokeText(t, px, py - 25); g.fillStyle = '#fff'; g.fillText(t, px, py - 25); }
   }
 }
 function drawFx() {
@@ -1541,7 +1568,7 @@ const list = [];
 function render() {
   const g = ctx;
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = '#7cc04a'; g.fillRect(0, 0, W, H);
-  const cx = PX(cam.x, cam.y), cy = PY(cam.x, cam.y), oy = H * 0.56;
+  const cx = PX(cam.x, cam.y), cy = PY(cam.x, cam.y), oy = camOy < 0 ? H * 0.56 : camOy;
   g.setTransform(DPR * zoom, 0, 0, DPR * zoom, DPR * (W / 2 - cx * zoom), DPR * (oy - cy * zoom));
   vx0 = cx - W / 2 / zoom; vx1 = cx + W / 2 / zoom; vy0 = cy - oy / zoom; vy1 = cy + (H - oy) / zoom;
   g.lineCap = 'round'; g.lineJoin = 'round';
