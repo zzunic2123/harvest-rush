@@ -77,6 +77,17 @@ function plantArt(g, v) {
   cob(6.5 * f, -27, 0.4 * f); if (v !== 2) cob(-6 * f, -39, -0.45 * f);
 }
 
+function appleTreeArt(g, v) {
+  g.fillStyle = 'rgba(0,0,0,.16)'; E(g, 1, 0, 25, 8);
+  g.fillStyle = '#7a4f2a'; RF(g, -5, -44, 10, 46, 4); g.fillStyle = '#93633a'; RF(g, -5, -44, 4.4, 46, 3);
+  g.strokeStyle = '#7a4f2a'; g.lineWidth = 4.4; g.beginPath(); g.moveTo(0, -34); g.lineTo(-13, -50); g.moveTo(1, -36); g.lineTo(13, -52); g.stroke();
+  const [a, b, c] = v === 1 ? ['#e58fb4', '#f7b4cf', '#ffdbe8'] : ['#4a8f35', '#62ad45', '#83c95f'];
+  g.fillStyle = a; E(g, 0, -68, 33, 27); g.fillStyle = b; E(g, -9, -75, 24, 20); E(g, 15, -66, 17, 15); g.fillStyle = c; E(g, -13, -82, 14, 10.5); E(g, 11, -75, 10, 7.5);
+  const spots = [[-20, -62], [-8, -70], [6, -58], [19, -66], [-14, -83], [5, -80], [22, -54], [-5, -54], [14, -86], [-25, -74]];
+  if (v === 1) for (const [x, y] of spots) { g.fillStyle = '#ffffff'; for (let k = 0; k < 5; k++) E(g, x + Math.cos(k * 1.257) * 2.3, y + Math.sin(k * 1.257) * 2.3, 1.7, 1.7); g.fillStyle = '#ffc928'; E(g, x, y, 1.3, 1.3); }
+  if (v === 2) for (const [x, y] of spots.slice(0, 7)) { g.fillStyle = '#b9dd5a'; E(g, x, y, 3.4, 3.3); g.fillStyle = 'rgba(255,255,255,.5)'; E(g, x - 1, y - 1.1, 1, 1); }
+  if (v === 3) for (const [x, y] of spots.slice(0, 8)) { g.fillStyle = '#a92a22'; E(g, x, y + 0.6, 5.2, 5); g.fillStyle = '#e2453a'; E(g, x - 0.3, y, 4.7, 4.5); g.fillStyle = 'rgba(255,255,255,.65)'; E(g, x - 1.7, y - 1.6, 1.2, 1.4); }
+}
 function buildSprites() {
   SPR.corn = mk(30, 16, 15, 14, g => {
     g.fillStyle = '#4c9a2a'; g.beginPath(); g.moveTo(-14, -6); g.quadraticCurveTo(-9, -14, -1, -12); g.lineTo(-1, -1.5); g.quadraticCurveTo(-9, 0.5, -14, -6); g.fill();
@@ -167,6 +178,37 @@ function buildSprites() {
     g.fillStyle = 'rgba(255,255,255,.55)'; RF(g, -7, -12.4, 9, 1.6, 0.8);
     g.fillStyle = '#e23c32'; E(g, 0, -15.6, 2.7, 2.7); g.fillStyle = '#fff'; E(g, -0.9, -16.5, 0.8, 0.8);
   });
+  SPR.apple = mk(18, 20, 9, 17, g => {
+    g.fillStyle = '#a92a22'; E(g, 0, -6.6, 7.4, 7.1);
+    g.fillStyle = '#e2453a'; E(g, -0.6, -7.2, 6.6, 6.3); g.fillStyle = 'rgba(255,255,255,.6)'; E(g, -3, -9.6, 1.5, 2.1, 0.5);
+    g.strokeStyle = '#6b4423'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -12.6); g.lineTo(0.8, -15.6); g.stroke();
+    g.fillStyle = '#5aa33a'; E(g, 3.6, -14.6, 3.1, 1.6, -0.4);
+  });
+  SPR.honey = mk(18, 21, 9, 19, g => {
+    g.fillStyle = '#b56a0c'; RF(g, -6.6, -13, 13.2, 13, 3.6);
+    g.fillStyle = '#f5a61d'; RF(g, -5.9, -13, 11.8, 12.2, 3.2); g.fillStyle = '#ffd36b'; RF(g, -4.4, -11.4, 2.6, 8.6, 1.3);
+    g.fillStyle = '#fff6dc'; RF(g, -5.9, -8.4, 11.8, 4.6, 0.8); g.fillStyle = '#e08a10'; E(g, 0, -6.1, 1.8, 1.5);
+    g.fillStyle = '#8a5a2c'; RF(g, -6.4, -17, 12.8, 4.4, 1.6); g.fillStyle = '#b9823f'; RF(g, -6.4, -17, 12.8, 2, 1);
+  });
+  SPR.juice = mk(16, 25, 8, 23, g => {
+    g.fillStyle = '#b5651a'; RF(g, -5.4, -15.6, 10.8, 15.6, 3);
+    g.fillStyle = '#f2a03a'; RF(g, -4.7, -15.2, 9.4, 14.4, 2.6); g.fillStyle = '#ffc774'; RF(g, -3.6, -14, 2.2, 11.6, 1.1);
+    g.fillStyle = '#e7f3f5'; RF(g, -2.7, -19.4, 5.4, 5, 1.2); g.fillStyle = '#4f9d3a'; RF(g, -3.2, -21.6, 6.4, 3, 1.2);
+    g.fillStyle = '#fff6dc'; RF(g, -4.7, -10.4, 9.4, 6.4, 0.8); g.fillStyle = '#e2453a'; E(g, 0, -7, 2.3, 2.2); g.fillStyle = '#5aa33a'; E(g, 1.5, -9.4, 1.3, 0.7, -0.4);
+  });
+  SPR.pie = mk(30, 18, 15, 16, g => {
+    g.fillStyle = '#9aa7b0'; g.beginPath(); g.moveTo(-13, -7.5); g.lineTo(13, -7.5); g.lineTo(9.5, 0); g.lineTo(-9.5, 0); g.closePath(); g.fill();
+    g.fillStyle = '#c4862f'; E(g, 0, -8, 13.4, 5.4); g.fillStyle = '#cf4a30'; E(g, 0, -8.6, 11, 4.1);
+    g.save(); g.beginPath(); g.ellipse(0, -8.6, 11, 4.1, 0, 0, 6.2832); g.clip(); g.strokeStyle = '#f0bf68'; g.lineWidth = 2;
+    for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i * 5 - 5, -14); g.lineTo(i * 5 + 5, -3); g.moveTo(i * 5 + 5, -14); g.lineTo(i * 5 - 5, -3); g.stroke(); }
+    g.restore(); g.strokeStyle = '#e3a648'; g.lineWidth = 1.8; g.beginPath(); g.ellipse(0, -8.4, 12.2, 4.8, 0, 0, 6.2832); g.stroke();
+  });
+  // an apple tree: bare after the harvest, in blossom, with green fruit, with ripe apples
+  for (let v = 0; v < 4; v++) SPR['apple' + v] = mk(86, 116, 43, 108, g => appleTreeArt(g, v));
+  SPR.bee = mk(16, 14, 8, 7, g => {
+    g.fillStyle = 'rgba(255,255,255,.85)'; E(g, -1.6, -3.6, 2.3, 3.4, -0.5); E(g, 1.8, -3.8, 2.2, 3.2, 0.4);
+    g.fillStyle = '#3a2a1e'; E(g, 0, 0.6, 5, 3.5); g.fillStyle = '#ffc928'; E(g, 1.5, 0.6, 1.5, 3.2); E(g, -1.9, 0.6, 1.4, 2.8);
+  });
   // icons for pads (centered, 30x30)
   const icon = draw => mk(30, 30, 15, 15, draw);
   SPR.i_chicken = icon(g => {
@@ -188,7 +230,7 @@ function buildSprites() {
     g.fillStyle = '#2e2219'; E(g, -2, 3.5, 1.3, 1.8); E(g, 4, 3.5, 1.3, 1.8);
     g.strokeStyle = '#8a4a34'; g.lineWidth = 1.3; g.beginPath(); g.arc(1, 6, 3, 0.3, 2.84); g.stroke();
   });
-  SPR.i_worker = face('#2f9d62'); SPR.i_carrier = face('#7a5bd1');
+  SPR.i_worker = face('#2f9d62'); SPR.i_carrier = face('#7a5bd1'); SPR.i_picker = face('#d2523a');
   SPR.i_boots = icon(g => {
     g.fillStyle = '#c2523a'; RF(g, -6, -11, 9, 17, 3); RF(g, -6, 1, 16, 8, 4);
     g.fillStyle = '#8a3324'; RF(g, -7, 7, 18, 3.5, 1.7);
@@ -213,6 +255,28 @@ function buildSprites() {
   SPR.i_milk = icon(g => { g.drawImage(SPR.milk.c, -8, -13, 16, 24); });
   SPR.i_cheese = icon(g => { g.drawImage(SPR.cheese.c, -14, -8, 28, 18); });
   SPR.i_cake = icon(g => { g.drawImage(SPR.cake.c, -13, -12, 26, 22); });
+  SPR.i_apple = icon(g => { g.drawImage(SPR.apple.c, -11, -13, 22, 24.4); });
+  SPR.i_honey = icon(g => { g.drawImage(SPR.honey.c, -10, -12, 20, 23.3); });
+  SPR.i_horse = icon(g => {
+    g.fillStyle = '#4a2a18'; g.beginPath(); g.moveTo(-1, -11.5); g.quadraticCurveTo(-12.5, -6, -12, 12); g.lineTo(-5, 12); g.quadraticCurveTo(-6, 0, 2, -8); g.closePath(); g.fill();
+    g.fillStyle = '#a8643a'; g.beginPath(); g.moveTo(-0.5, -10); g.quadraticCurveTo(-8.5, -3, -8.5, 12); g.lineTo(6, 12); g.quadraticCurveTo(3.4, 5, 5.2, 2.6); g.lineTo(9.6, 4.4); g.quadraticCurveTo(13.4, 4, 12.4, 0.4); g.quadraticCurveTo(8, -8.4, 2.6, -10); g.closePath(); g.fill();
+    TRI(g, -0.8, -8.6, 1, -14, 3.8, -9); g.fillStyle = '#f3e3cf'; g.beginPath(); g.moveTo(5, -7.6); g.quadraticCurveTo(9, -4, 11, 0); g.lineTo(9, 0.4); g.quadraticCurveTo(7, -4, 4, -6.6); g.closePath(); g.fill();
+    g.fillStyle = '#22160e'; E(g, 4, -3.6, 1.3, 1.5); E(g, 10.9, 1.6, 0.8, 0.9);
+  });
+  SPR.i_juice = icon(g => { g.drawImage(SPR.juice.c, -8.4, -13.4, 17, 26.6); });
+  SPR.i_pie = icon(g => { g.drawImage(SPR.pie.c, -14.5, -9, 29, 17.4); });
+  SPR.i_tree = icon(g => { g.drawImage(SPR.apple3.c, -10.8, -15, 86 * 0.25, 116 * 0.25); });
+  SPR.i_hive = icon(g => {
+    g.fillStyle = '#c98a1c'; RF(g, -10.5, 4, 21, 6.5, 3); g.fillStyle = '#e9b03a'; RF(g, -9.5, -1.4, 19, 6.4, 3); RF(g, -7.6, -6.8, 15.2, 6.4, 3); RF(g, -4.6, -11.6, 9.2, 6, 3);
+    g.fillStyle = 'rgba(120,70,0,.28)'; g.fillRect(-9, 4.2, 18, 1.2); g.fillRect(-7.4, -1.2, 14.8, 1.2); g.fillRect(-4.6, -6.6, 9.2, 1.2);
+    g.fillStyle = '#4a2f14'; E(g, 0, 6, 3.1, 3.3);
+  });
+  SPR.i_bee = icon(g => {
+    g.fillStyle = 'rgba(190,225,245,.95)'; E(g, -4, -7.4, 4.6, 6.4, -0.5); E(g, 4.4, -7.6, 4.4, 6.2, 0.45);
+    g.fillStyle = '#b97a08'; E(g, 0, 2.6, 11, 8); g.fillStyle = '#ffd54a'; E(g, 0, 2, 10.2, 7.2);
+    g.save(); g.beginPath(); g.ellipse(0, 2, 10.2, 7.2, 0, 0, 6.2832); g.clip(); g.fillStyle = '#8a5a00'; g.fillRect(-5.4, -6, 3, 16); g.fillRect(0.2, -6, 3, 16); g.restore();
+    g.fillStyle = '#3a2a1e'; E(g, 7, 0.6, 1.2, 1.5); g.fillStyle = 'rgba(255,255,255,.6)'; E(g, -3, -2.2, 3.4, 1.4, -0.2);
+  });
   SPR.i_cow = icon(g => {
     g.fillStyle = '#e8dcc0'; TRI(g, -8, -7, -11, -13, -5, -9); TRI(g, 8, -7, 11, -13, 5, -9);
     g.fillStyle = '#f3b6b0'; E(g, -10.5, -3, 3.2, 2.1, 0.4); E(g, 10.5, -3, 3.2, 2.1, -0.4);
@@ -267,6 +331,11 @@ const can = (k, gap) => { const t = performance.now(); if (t - (lastS[k] || 0) <
 const sfx = {
   cut() { if (can('cut', 55)) noise(0.09, 2600 + Math.random() * 1200, 0.16); },
   pick(n) { if (can('pick', 35)) tone(380 + Math.min(n, 28) * 24, 0.09, 'triangle', 0.14, 1.35); },
+  shake() { noise(0.28, 900, 0.22); tone(150, 0.16, 'sine', 0.2, 0.6); },
+  thud() { if (can('thud', 45)) tone(210, 0.07, 'sine', 0.12, 0.6); },
+  honey() { if (can('honey', 160)) tone(540, 0.09, 'sine', 0.045, 1.4); },
+  hoof() { if (can('hoof', 105)) noise(0.05, 520 + Math.random() * 160, 0.13); },
+  neigh() { tone(880, 0.16, 'triangle', 0.07, 1.25); tone(1080, 0.34, 'triangle', 0.08, 0.5, 0.14); },
   drop() { if (can('drop', 45)) tone(330, 0.08, 'sine', 0.13, 0.6); },
   cash() { if (can('cash', 40)) { tone(1250, 0.06, 'square', 0.03); tone(1880, 0.09, 'sine', 0.08, 1, 0.03); } },
   pay() { if (can('pay', 60)) tone(620, 0.05, 'triangle', 0.08, 1.3); },
@@ -284,7 +353,7 @@ const FA = { x0: 7, x1: 13, y0: 10, y1: 18 }, FB = { x0: 1, x1: 5, y0: 10, y1: 1
 const STAT = { x: 19.7, y: 27.9 };                // the golden egg stands beside the lane
 // upgrades bought in the shop instead of on a pad; the pads keep their position only to tell north from south
 const ROOM_PAD_IDS = new Set(['basket', 'basket2', 'basket3', 'boots', 'helper1', 'helper2', 'helper3', 'helper4', 'mowersN', 'mowersS', 'carriersN', 'carriersS',
-  'cornCap', 'eggCap', 'breadCap', 'milkCap', 'cheeseCap', 'cakeCap']);
+  'cornCap', 'eggCap', 'breadCap', 'milkCap', 'cheeseCap', 'cakeCap', 'appleCap', 'honeyCap', 'juiceCap', 'pieCap', 'pickers', 'carriersO', 'horse']);
 // prices: the costs written in PADS are the base. From the bread stand on the farm costs more, its buildings
 // much more, so they take saving up for; and those prices grow with every golden feather, a little slower
 // than the goods do, so a new season starts quickly while the late farm keeps its weight
@@ -293,18 +362,30 @@ const SOUTH_BUILDINGS = new Set(['cows', 'fieldC', 'milkStand', 'dairy', 'cheese
 const SOUTH_BUILD_K = 3.5, SOUTH_UP_K = 1.5, FEATHER_COST = 0.2;
 const HELPER_SPEED_BASE = [700, 1600, 3200], HELPER_CAP_BASE = [800, 1800, 3400];
 const HELPER_SPEED_COSTS = HELPER_SPEED_BASE.slice(), HELPER_CAP_COSTS = HELPER_CAP_BASE.slice();
-const NORTH_HELPER_LEVELS = 2;
+const NORTH_HELPER_LEVELS = 2;   // of the helper speed and basket levels, how many are sold before the golden egg
 const helperSpeed = () => (3.7 + S.helperSpeedLevel * 0.5) * (boostOn('helpers') ? 1.6 : 1);
 const helperCap = () => 8 + S.helperCapLevel * 2;
-const NORTH_END_Y = 29.2, SOUTH = 61.2, DY = 29.5; // northern upgrade boundary, southern fence, cow pasture offset
+const NORTH_END_Y = 29.2, SOUTH = 61.2, ORCHARD_END = 95, DY = 29.5; // where the three parts of the farm end, cow pasture offset
+// the farm has three parts from top to bottom: the north, the south behind the golden egg, the orchard behind the golden feather
+const partOf = p => p.y < NORTH_END_Y ? 0 : p.y < SOUTH ? 1 : 2;
+const orchardOpen = () => U.has('season');
+const openPart = () => orchardOpen() ? 2 : U.has('statue') ? 1 : 0;
+const farmEnd = () => orchardOpen() ? ORCHARD_END : SOUTH;
+const GATE_PART = { statue: 0, season: 1, bee: 2 };   // the prize at the end of each part
 const LANE = 17.4, REGROW = 6, GROW = 0.8;
-const IH = { corn: 0.2, egg: 0.27, bread: 0.25, milk: 0.3, cheese: 0.2, cake: 0.27 };  // height of one item in a carried tower
+const IH = { corn: 0.2, egg: 0.27, bread: 0.25, milk: 0.3, cheese: 0.2, cake: 0.27, apple: 0.36, honey: 0.46, juice: 0.52, pie: 0.24 };  // height of one item in a carried tower
 const mkStore = cap => ({ n: 0, pend: 0, cap });
 const room = s => s.cap - s.n - s.pend;
 
 function mkStand(id, type, price, c, colA, colAd, colB, wmin, wmax) {
-  return { id, type, price, c, colA, colAd, colB, wmin, wmax, store: mkStore(24), slots: [null, null, null], spawnT: 1.5, cash: [], cashX: 20, cashY: c + 2.6, cashIn: false, born: -9 };
+  return { id, type, price, c, colA, colAd, colB, wmin, wmax, store: mkStore(24), slots: [null, null, null], spawnT: 1.5, cash: [], billAt: 0, due: 0, owed: 0, cashX: 20, cashY: c + 2.6, cashIn: false, born: -9 };
 }
+// `due` counts sold pieces whose money is not collected yet, `owed` those customers are still taking.
+// a stand stops selling once this many of them wait; every upgrade of the stand adds room
+const CASH_CAP = 200, CASH_CAP_UP = 50;
+const cashCap = st => CASH_CAP + CASH_CAP_UP * PADBY[st.type + 'Cap'].lvl;
+const cashFull = st => st.due + st.owed >= cashCap(st);
+const piecePrice = st => Math.round(st.price * mult());
 const stands = {
   corn: mkStand('cornStand', 'corn', 4, 14, '#f4b52e', '#d99a18', '#fff6dc', 2, 5),
   egg: mkStand('eggStand', 'egg', 15, 5, '#e8584c', '#c4433a', '#fff1ea', 1, 4),
@@ -312,19 +393,34 @@ const stands = {
   milk: mkStand('milkStand', 'milk', 30, 34, '#5aa9e6', '#3f86c0', '#eef7ff', 2, 4),
   cheese: mkStand('cheeseStand', 'cheese', 90, 49.5, '#f0a030', '#cf8418', '#fff4d6', 1, 3),
   cake: mkStand('cakeStand', 'cake', 220, 56.5, '#e86aa6', '#c44c88', '#ffeef6', 1, 2),
+  apple: mkStand('appleStand', 'apple', 50, 66, '#7cb342', '#5f9130', '#f5fbe6', 2, 4),
+  honey: mkStand('honeyStand', 'honey', 120, 74, '#b5691f', '#8e4e14', '#fff1d4', 1, 3),
+  juice: mkStand('juiceStand', 'juice', 180, 82.5, '#ef8f2f', '#c46e18', '#fff0dc', 1, 3),
+  pie: mkStand('pieStand', 'pie', 480, 89.5, '#c8503a', '#9d3826', '#fdeee0', 1, 2),
 };
-const standList = [stands.corn, stands.egg, stands.bread, stands.milk, stands.cheese, stands.cake];
+const standList = [stands.corn, stands.egg, stands.bread, stands.milk, stands.cheese, stands.cake, stands.apple, stands.honey, stands.juice, stands.pie];
 const coop = { trough: mkStore(12), tray: mkStore(12), timer: 0, chickens: [], born: -9 };
 const bakery = { corn: mkStore(12), egg: mkStore(8), out: mkStore(9), timer: 0, dur: 2.6, baking: false, smoke: 0, born: -9 };
 let statueBorn = -9;
 const pasture = { trough: mkStore(16), tank: mkStore(12), timer: 0, cows: [], born: -9 };
-// a workshop turns the goods in its crate into one product: the dairy makes cheese, the pastry shop makes cake
+// a workshop turns the goods in its crate into one product: the dairy makes cheese, the pastry shop cake, the press juice, the pie bakery pie
 function mkProc(id, y0, need, outType, dur) {
   const ins = {}; for (const t in need) ins[t] = mkStore(Math.max(6, need[t] * 5));
   return { id, y0, need, ins, out: mkStore(8), outType, dur, timer: 0, busy: false, smoke: 0, born: -9, inA: [13.7, y0 + 1.2, 0.7], outA: [13.7, y0 + 3.8, 0.8] };
 }
 const dairy = mkProc('dairy', 47, { milk: 2 }, 'cheese', 3.0), pastry = mkProc('pastry', 54, { bread: 1, egg: 1, milk: 1 }, 'cake', 4.0);
-const procs = [dairy, pastry];
+const press = mkProc('press', 80, { apple: 2 }, 'juice', 3.0), pies = mkProc('pies', 87, { apple: 2, honey: 1, milk: 1 }, 'pie', 4.0);
+const procs = [dairy, pastry, press, pies];
+// ---------- orchard ----------
+// walking into a tree shakes five apples down; the picked tree then blossoms, and bees carry its nectar to their
+// hive as honey, so the more is picked, the more honey there is
+const BARE = 0, BLOOM = 1, GREEN = 2, RIPE = 3;
+const STAGE_T = [1.2, 10, 9], APPLES = 5, NECTAR = 2, TRUNK = 0.72;
+const TREE_X = [2.4, 6, 9.6], TREE_Y = [64.8, 68.4, 72, 75.6];
+const mkHive = (id, y) => ({ id, x: 12.4, y, store: mkStore(12), born: -9 });
+const hives = [mkHive('hive', 68.6), mkHive('hive2', 76.4)];
+const trees = [], loose = [], bees = [];
+let beeBorn = -9;
 
 const zones = [
   { x: 20, y: 14, kind: 'drop', on: () => true, acc: { corn: stands.corn.store }, anchor: [21.7, 14, 1.0], dir: [1, 0] },
@@ -345,6 +441,14 @@ const zones = [
   { x: 15.2, y: 57.8, kind: 'pick', on: () => U.has('pastry'), type: 'cake', store: pastry.out, anchor: pastry.outA, dir: [1, 0] },
 ];
 const MILK_Z = zones[11];
+zones.push(
+  { x: 20, y: 66, kind: 'drop', on: () => U.has('appleStand'), acc: { apple: stands.apple.store }, anchor: [21.7, 66, 1.0], dir: [1, 0] },
+  { x: 20, y: 74, kind: 'drop', on: () => U.has('honeyStand'), acc: { honey: stands.honey.store }, anchor: [21.7, 74, 1.0], dir: [1, 0] },
+  ...hives.map(h => ({ x: 15.2, y: h.y, kind: 'pick', on: () => U.has(h.id), type: 'honey', store: h.store, anchor: [13.7, h.y, 0.8], dir: [1, 0] })),
+  ...[press, pies].flatMap(b => [
+    { x: 15.2, y: b.y0 + 1.2, kind: 'drop', on: () => U.has(b.id), acc: b.ins, anchor: b.inA, dir: [-1, 0] },
+    { x: 15.2, y: b.y0 + 3.8, kind: 'pick', on: () => U.has(b.id), type: b.outType, store: b.out, anchor: b.outA, dir: [1, 0] }]),
+  ...[stands.juice, stands.pie].map(st => ({ x: 20, y: st.c, kind: 'drop', on: () => U.has(st.id), acc: { [st.type]: st.store }, anchor: [21.7, st.c, 1.0], dir: [1, 0] })));
 zones.forEach(z => { z.in = false; });
 
 const PADS = [
@@ -389,12 +493,34 @@ const PADS = [
   { id: 'helper4', x: 17.4, y: 53.0, cost: 2500, icon: 'i_carrier', title: 'Second carrier', req: ['cheeseStand'], msg: 'One more carrier' },
   { id: 'pastry', x: 15.2, y: 56.5, cost: 4500, icon: 'i_house', title: 'Pastry shop', req: ['helper4'], ghost: [7.5, 54, 5.3, 5] },
   { id: 'cakeStand', x: 20, y: 56.5, cost: 2500, icon: 'i_cake', title: 'Cake stand', req: ['pastry'] },
-  { id: 'season', x: 15.2, y: 60.2, cost: 8000, icon: 'i_feather', title: 'Golden feather', req: ['cakeStand'], msg: 'Season complete!' },
+  { id: 'season', x: 15.2, y: 60.2, cost: 8000, icon: 'i_feather', title: 'Golden feather', req: ['cakeStand'], msg: 'Orchard unlocked!' },
+  // the orchard, opened by the golden feather
+  { id: 'horse', x: 17.4, y: 62, cost: 10000, icon: 'i_horse', title: 'Horse', req: ['season'], msg: 'Your horse is here!' },
+  { id: 'trees', x: 15.2, y: 64.8, cost: 6000, icon: 'i_tree', title: 'Apple trees', req: ['season'], msg: 'Walk into a tree!', ghost: [0.8, 63.2, 10.4, 6.8] },
+  { id: 'appleStand', x: 20, y: 66, cost: 5000, icon: 'i_apple', title: 'Apple stand', req: ['trees'] },
+  { id: 'hive', x: 15.2, y: 68.6, cost: 12000, icon: 'i_hive', title: 'Beehive', req: ['appleStand'], ghost: [11.2, 67.6, 3.2, 2] },
+  { id: 'honeyStand', x: 20, y: 74, cost: 9000, icon: 'i_honey', title: 'Honey stand', req: ['hive'] },
+  { id: 'trees2', x: 15.2, y: 72.5, cost: 18000, icon: 'i_tree', title: 'More apple trees', req: ['honeyStand'], msg: 'Trees +6', ghost: [0.8, 70.4, 10.4, 6.8] },
+  { id: 'press', x: 15.2, y: 82.5, cost: 36000, icon: 'i_house', title: 'Juice press', req: ['trees2'], ghost: [7.5, 80, 5.3, 5] },
+  { id: 'juiceStand', x: 20, y: 82.5, cost: 22000, icon: 'i_juice', title: 'Juice stand', req: ['press'] },
+  { id: 'hive2', x: 15.2, y: 76.4, cost: 26000, icon: 'i_hive', title: 'Second beehive', req: ['juiceStand'], ghost: [11.2, 75.4, 3.2, 2] },
+  { id: 'pies', x: 15.2, y: 89.5, cost: 60000, icon: 'i_house', title: 'Pie bakery', req: ['hive2'], ghost: [7.5, 87, 5.3, 5] },
+  { id: 'pieStand', x: 20, y: 89.5, cost: 34000, icon: 'i_pie', title: 'Pie stand', req: ['pies'] },
+  { id: 'pressCap', x: 15.2, y: 78.8, costs: [6000, 9000], icon: 'i_house', title: 'Bigger juice press', req: ['juiceStand'], msg: 'More storage', up: () => { press.ins.apple.cap += 8; press.out.cap += 6; } },
+  { id: 'piesCap', x: 15.2, y: 86, costs: [8000, 12000], icon: 'i_house', title: 'Bigger pie bakery', req: ['pieStand'], msg: 'More storage', up: () => { for (const t in pies.ins) pies.ins[t].cap += 6; pies.out.cap += 6; } },
+  { id: 'pickers', x: 17.4, y: 63, costs: [6000, 12000, 20000], icon: 'i_picker', title: 'Hire a picker', req: ['appleStand'], msg: 'Picker +1', up() { helpers.push(mkHelper('fruit', this.x, this.y, { x: 16.5, y: 63 })); } },
+  { id: 'carriersO', x: 17.4, y: 78, costs: [12000, 18000], icon: 'i_carrier', title: 'Buy a carrier', req: ['honeyStand'], msg: 'Carrier +1', up() { helpers.push(mkHelper('carry', this.x, this.y, { x: 16.5, y: 78 })); } },
+  { id: 'appleCap', x: 20, y: 62.6, costs: [3000, 5000], icon: 'i_apple', title: 'Bigger apple stand', req: ['appleStand'], msg: 'Room +12', up: () => { stands.apple.store.cap += 12; } },
+  { id: 'honeyCap', x: 20, y: 70.6, costs: [3000, 5000], icon: 'i_honey', title: 'Bigger honey stand', req: ['honeyStand'], msg: 'Room +12', up: () => { stands.honey.store.cap += 12; } },
+  { id: 'juiceCap', x: 20, y: 79, costs: [6000, 9000], icon: 'i_juice', title: 'Bigger juice stand', req: ['juiceStand'], msg: 'Room +12', up: () => { stands.juice.store.cap += 12; } },
+  { id: 'pieCap', x: 20, y: 86, costs: [8000, 12000], icon: 'i_pie', title: 'Bigger pie stand', req: ['pieStand'], msg: 'Room +12', up: () => { stands.pie.store.cap += 12; } },
+  { id: 'bee', x: 15.2, y: 93.2, cost: 110000, icon: 'i_bee', title: 'Golden bee', req: ['pieStand'], msg: 'Season complete!' },
 ];
 const PADBY = {};
 PADS.forEach(p => { p.base = p.costs ? p.costs.slice() : [p.cost]; if (p.costs) { p.lvl = 0; p.cost = p.costs[0]; } p.paid = 0; p.done = false; p.on = false; p.acc = 0; p.fx = 0; p.half = false; PADBY[p.id] = p; });
 const priceOf = (base, k) => k === 1 ? base : Math.round(base * k / 50) * 50;
-const lateK = p => LATE_NORTH_K[p.id] || (p.y < NORTH_END_Y ? 0 : SOUTH_BUILDINGS.has(p.id) ? SOUTH_BUILD_K : SOUTH_UP_K);
+// the orchard's costs are written at full size, so its factor is 1
+const lateK = p => LATE_NORTH_K[p.id] || [0, SOUTH_BUILDINGS.has(p.id) ? SOUTH_BUILD_K : SOUTH_UP_K, 1][partOf(p)];
 const padK = (p, f) => lateK(p) ? lateK(p) * (1 + FEATHER_COST * f) : 1;
 const padCosts = (p, f) => p.base.map(c => priceOf(c, padK(p, f)));
 // the first helper levels belong to the north before the bakery, the last one to the south
@@ -407,16 +533,16 @@ function applyPrices() {
   helperCosts(HELPER_SPEED_BASE, S.feathers).forEach((c, i) => { HELPER_SPEED_COSTS[i] = c; });
   helperCosts(HELPER_CAP_BASE, S.feathers).forEach((c, i) => { HELPER_CAP_COSTS[i] = c; });
 }
-// what buying the whole farm costs in a season played with f feathers
+// what a season cost before the orchard existed, with f feathers; only saves from before levels need it
 const sum = a => a.reduce((t, c) => t + c, 0);
-const seasonCost = f => sum(PADS.map(p => sum(padCosts(p, f)))) + sum(helperCosts(HELPER_SPEED_BASE, f)) + sum(helperCosts(HELPER_CAP_BASE, f));
+const seasonCost = f => sum(PADS.filter(p => partOf(p) < 2).map(p => sum(padCosts(p, f)))) + sum(helperCosts(HELPER_SPEED_BASE, f)) + sum(helperCosts(HELPER_CAP_BASE, f));
 applyPrices();
-// the golden egg and the golden feather stay locked until everything else on their part of the farm is bought,
+// the prize of each part stays locked until everything else up to there is bought,
 // shop upgrades included; gateParts tells how much of what is left is on the farm and how much in the shop
 function gateParts(p) {
-  const r = { farm: 0, shop: 0 };
-  if (p.id !== 'statue' && p.id !== 'season') return r;
-  for (const q of PADS) if (q !== p && !q.done && (p.id === 'season' ? q.id !== 'statue' : q.y < NORTH_END_Y && q.id !== 'season')) r[ROOM_PAD_IDS.has(q.id) ? 'shop' : 'farm'] += q.costs ? q.costs.length - q.lvl : 1;
+  const r = { farm: 0, shop: 0 }, part = GATE_PART[p.id];
+  if (part === undefined) return r;
+  for (const q of PADS) if (q !== p && !q.done && partOf(q) <= part) r[ROOM_PAD_IDS.has(q.id) ? 'shop' : 'farm'] += q.costs ? q.costs.length - q.lvl : 1;
   const helperLevels = p.id === 'statue' ? NORTH_HELPER_LEVELS : HELPER_SPEED_COSTS.length;
   r.shop += Math.max(0, helperLevels - S.helperSpeedLevel) + Math.max(0, helperLevels - S.helperCapLevel);
   return r;
@@ -431,8 +557,9 @@ function unlockNeeds(p) {
   const add = (name, shop, n) => { const k = name + (shop ? '/shop' : ''), e = need.get(k) || { name, shop, n: 0 }; e.n += n; need.set(k, e); };
   const addPad = (q, n) => ROOM_PAD_IDS.has(q.id) ? add(CARD_OF[q.id].name, true, n) : add(q.title, false, n);
   for (const id of p.req) if (!U.has(id)) addPad(PADBY[id], 1);
-  if (p.id === 'statue' || p.id === 'season') {
-    for (const q of PADS) if (q !== p && !q.done && !p.req.includes(q.id) && (p.id === 'season' ? q.id !== 'statue' : q.y < NORTH_END_Y && q.id !== 'season')) addPad(q, q.costs ? q.costs.length - q.lvl : 1);
+  const part = GATE_PART[p.id];
+  if (part !== undefined) {
+    for (const q of PADS) if (q !== p && !q.done && !p.req.includes(q.id) && partOf(q) <= part) addPad(q, q.costs ? q.costs.length - q.lvl : 1);
     const levels = p.id === 'statue' ? NORTH_HELPER_LEVELS : HELPER_SPEED_COSTS.length;
     if (S.helperSpeedLevel < levels) add('Helper speed', true, levels - S.helperSpeedLevel);
     if (S.helperCapLevel < levels) add('Helper basket', true, levels - S.helperCapLevel);
@@ -454,15 +581,27 @@ const OBST = [
   { on: () => U.has('milkStand'), r: [21.05, 32.4, 23, 35.6] },
   { on: () => U.has('cheeseStand'), r: [21.05, 47.9, 23, 51.1] },
   { on: () => U.has('cakeStand'), r: [21.05, 54.9, 23, 58.1] },
+  { on: () => U.has('appleStand'), r: [21.05, 64.4, 23, 67.6] },
+  { on: () => U.has('honeyStand'), r: [21.05, 72.4, 23, 75.6] },
+  ...[stands.juice, stands.pie].map(st => ({ on: () => U.has(st.id), r: [21.05, st.c - 1.6, 23, st.c + 1.6] })),
+  ...[press, pies].map(b => ({ on: () => U.has(b.id), r: [7.3, b.y0 - 0.2, 14.3, b.y0 + 5.2] })),
+  ...hives.map(h => ({ on: () => U.has(h.id), r: [h.x - 1, h.y - 0.9, 14.3, h.y + 0.9] })),
+  { on: () => U.has('bee'), r: [12.1, 92.5, 13.5, 93.9] },
 ];
 
 const plants = [], statics = [], tufts = [], helpers = [], customers = [], flyers = [], parts = [], texts = [];
 const ZERO = { x: 0, y: 0 };
-const pl = { x: 17.4, y: 14, vx: 0, vy: 0, fdx: -1, fdy: 0, bx: 0.4, by: 0, fx: -1, front: false, walkT: 0, mv: 0, stack: [], sway: [], inc: 0, cutT: 0, cutCd: 0, xfer: 0, cashCd: 0, idle: 0, fullT: 0, d: 0 };
-pl.draw = () => drawChar(pl, PLAYER_LOOK);
+const pl = { x: 17.4, y: 14, vx: 0, vy: 0, fdx: -1, fdy: 0, bx: 0.4, by: 0, fx: -1, front: false, walkT: 0, mv: 0, stack: [], sway: [], inc: 0, cutT: 0, cutCd: 0, xfer: 0, cashCd: 0, idle: 0, fullT: 0, ride: false, d: 0 };
+pl.draw = () => { if (pl.ride) drawHorse(horse); drawChar(pl, PLAYER_LOOK); };
+// the horse: only a faster way around. From the saddle the farmer can collect cash and nothing else
+const RIDE_SPEED = 8.5, RIDE_Z = 0.8, HORSE_K = 1.28, CALL_SPEED = 13;
+const horse = { x: 18.9, y: 14, sx: 18.9, sy: 14, vx: 0, vy: 0, fdx: 1, fdy: 0, fx: 1, walkT: 0, mv: 0, call: false, born: -9, d: 0 };
+horse.draw = () => withPop(horse.born, horse.x, horse.y, () => drawHorse(horse));
 const PLAYER_LOOK = { shirt: '#e8604c', pants: '#3f6fd1', skin: '#f6cfa5', hair: '#6b4423', hat: 'straw', hatC: '#d2523a', bib: true, pack: true, tool: true };
 const HARV_LOOK = { shirt: '#f4f1e6', pants: '#2f9d62', skin: '#e9b98a', hair: '#3a2a1e', hat: 'cap', hatC: '#2f9d62', bib: true, pack: true, tool: true };
 const CARRY_LOOK = { shirt: '#ffd166', pants: '#7a5bd1', skin: '#c98f62', hair: '#1e1e24', hat: 'cap', hatC: '#7a5bd1', bib: true, pack: true };
+const PICK_LOOK = { shirt: '#f7e3c0', pants: '#c2523a', skin: '#f0c090', hair: '#8a4a24', hat: 'cap', hatC: '#d2523a', bib: true, pack: true };
+const HELPER_LOOK = { harv: HARV_LOOK, carry: CARRY_LOOK, fruit: PICK_LOOK };
 const SHIRTS = ['#e8604c', '#4c8fe8', '#f2b632', '#6cc24a', '#b06fd8', '#ff8fb1', '#39b7b0', '#f08a3c', '#ffffff'];
 const PANTS = ['#3b4a6b', '#5a4634', '#44566b', '#6b4a5a', '#2f5d50'];
 const SKINS = ['#f6cfa5', '#e9b98a', '#c98f62', '#8d5a3b', '#fbd9b8'];
@@ -488,9 +627,62 @@ function addCows(n) {
     c.tx = c.x; c.ty = c.y; c.draw = () => drawCow(c); pasture.cows.push(c);
   }
 }
+function addTrees(row, born) {
+  for (const y of TREE_Y.slice(row, row + 2)) TREE_X.forEach((x, i) => {
+    const t = { x, y, d: x + y, px: PX(x, y), py: PY(x, y), state: RIPE, t: 0, shake: 0, nectar: 0, down: 0, alpha: 1, born: born < 0 ? born : born + i * 0.09 + (y - TREE_Y[row]) * 0.05, ph: rnd(6.28), claim: null };
+    t.draw = () => drawAppleTree(t); trees.push(t);
+  });
+}
+function addBees(h, born) {
+  h.born = born;
+  for (let i = 0; i < 4; i++) bees.push({ h, x: h.x, y: h.y, z: 1.2, state: 'home', t: 0.5 + i * 0.7, tree: null, ph: rnd(6.28), fx: 1 });
+}
+// `who` is the farmer or a picker; a picker works quietly
+function shakeTree(t, who) {
+  t.state = BARE; t.t = STAGE_T[BARE]; t.shake = 0.6; t.down += APPLES; t.claim = null;
+  const a0 = rnd(6.28);
+  for (let i = 0; i < APPLES; i++) {
+    const a = a0 + i * 6.2832 / APPLES + rnd(-0.3, 0.3), r = rnd(0.95, 1.45), x = clamp(t.x + Math.cos(a) * r, 0.6, 13.6), y = t.y + Math.sin(a) * r;
+    const l = { type: 'apple', tree: t, x, y, d: x + y, px: PX(x, y), py: PY(x, y), x0: t.x + Math.cos(a) * 0.5, y0: t.y + Math.sin(a) * 0.5, fall: -i * 0.05, z: 2.1, ph: rnd(-0.4, 0.4), claim: null, gone: false, quiet: who !== pl };
+    l.draw = () => drawLoose(l); loose.push(l);
+  }
+  for (let i = 0; i < 9; i++) part(t.x + rnd(-0.8, 0.8), t.y + rnd(-0.8, 0.8), rnd(1.6, 2.8), rnd(-0.8, 0.8), rnd(-0.8, 0.8), rnd(-0.4, 0.8), rnd(0.8, 1.3), pick(['#83c95f', '#62ad45', '#4a8f35']), rnd(3, 5), 3, 0);
+  if (who === pl) sfx.shake();
+}
+function takeLoose(l, ch) {
+  loose.splice(loose.indexOf(l), 1); l.tree.down--; l.claim = null; l.gone = true; ch.inc++;
+  fly(l.type, l.x, l.y, 0.1, () => stackTop(ch), 0.26, () => { ch.inc--; ch.stack.push(l.type); if (ch === pl) sfx.pick(ch.stack.length); }, 0.8);
+}
+const FALL_T = 0.42;
+function updOrchard(dt) {
+  for (const t of trees) {
+    if (t.shake > 0) t.shake -= dt;
+    if (t.state !== RIPE) { t.t -= dt; if (t.t <= 0) { t.state++; if (t.state === BLOOM) t.nectar = NECTAR; t.t = (STAGE_T[t.state] || 0) + rnd(0, 1.5); } }
+    if (t.state === BLOOM && Math.random() < dt * 0.9) part(t.x + rnd(-0.8, 0.8), t.y + rnd(-0.8, 0.8), rnd(1.5, 2.4), rnd(-0.3, 0.3), rnd(-0.3, 0.3), 0, 2.2, pick(['#ffdbe8', '#f7b4cf', '#ffffff']), 3.4, 0.35, 0);
+    // a tree the farmer stands behind turns see-through
+    const hide = pl.d < t.d && Math.abs(PX(pl.x, pl.y) - t.px) < 40 && t.py - PY(pl.x, pl.y) < 92;
+    t.alpha += ((hide ? 0.45 : 1) - t.alpha) * Math.min(1, dt * 8);
+  }
+  for (const l of loose) if (l.fall < FALL_T) { l.fall += dt; const k = clamp(l.fall / FALL_T, 0, 1); l.z = 2.1 * (1 - k * k); if (l.fall >= FALL_T) { l.z = 0; if (!l.quiet) sfx.thud(); } }
+  for (const b of bees) updBee(b, dt);
+}
+function updBee(b, dt) {
+  const h = b.h, fly = (x, y, z) => {
+    const dx = x - b.x, dy = y - b.y, d = Math.hypot(dx, dy), s = Math.min(d, 3.4 * dt); if (d > 0.01) { b.x += dx / d * s; b.y += dy / d * s; const sx = dx - dy; if (Math.abs(sx) > 0.1) b.fx = sx > 0 ? 1 : -1; }
+    b.z += (z - b.z) * Math.min(1, dt * 3); return d < 0.12;
+  };
+  if (b.state === 'home') {
+    b.t -= dt; if (b.t > 0) return;
+    b.t = 0.4; if (room(h.store) <= 0) return;
+    let best = null, bd = 1e9; for (const t of trees) if (t.state === BLOOM && t.nectar > 0) { const d = dist(t.x, t.y, h.x, h.y) + rnd(0, 2); if (d < bd) { bd = d; best = t; } }
+    if (best) { best.nectar--; h.store.pend++; b.tree = best; b.state = 'out'; b.ox = rnd(-0.6, 0.6); b.oy = rnd(-0.6, 0.6); }
+  } else if (b.state === 'out') { if (fly(b.tree.x + b.ox, b.tree.y + b.oy, 2.3)) { b.state = 'sip'; b.t = 1.5; } }
+  else if (b.state === 'sip') { b.t -= dt; if (b.t <= 0) b.state = 'back'; }
+  else if (fly(h.x, h.y, 1.1)) { b.state = 'home'; b.t = rnd(0.2, 0.7); h.store.pend--; h.store.n++; if (dist(h.x, h.y, pl.x, pl.y) < 9) sfx.honey(); }
+}
 function mkHelper(kind, x, y, home) {
   const h = { kind, home: home || { x: 16.5, y: 8.0 }, x, y, vx: 0, vy: 0, fdx: 0, fdy: 1, bx: 0, by: -0.4, fx: 1, front: true, walkT: 0, mv: 0, stack: [], sway: [], inc: 0, cap: helperCap(), state: 'idle', job: '', path: [], wait: 0.6, cutT: 0, cutCd: 0, tp: null, zone: null, xfer: 0, xw: 0, d: 0, born: time };
-  h.draw = () => drawChar(h, kind === 'harv' ? HARV_LOOK : CARRY_LOOK);
+  h.draw = () => drawChar(h, HELPER_LOOK[kind]);
   return h;
 }
 
@@ -520,7 +712,7 @@ function updSway(ch, dt) {
   }
 }
 function stackPos(ch, i) {
-  let z = 0.74; const n = Math.min(i, ch.stack.length);
+  let z = 0.74 + (ch.ride ? RIDE_Z : 0); const n = Math.min(i, ch.stack.length);
   for (let k = 0; k < n; k++) z += IH[ch.stack[k]];
   const s = ch.sway[Math.min(i, ch.sway.length - 1)] || ZERO;
   return [ch.x + ch.bx + s.x, ch.y + ch.by + s.y, z];
@@ -541,7 +733,7 @@ function follow(ch, sp, dt) {
   return false;
 }
 function collide(p) {
-  const R = 0.32; p.x = clamp(p.x, 0.45, 21.55); p.y = clamp(p.y, 0.45, SOUTH - 0.45);
+  const R = 0.32; p.x = clamp(p.x, 0.45, 21.55); p.y = clamp(p.y, 0.45, farmEnd() - 0.45);
   for (const o of OBST) {
     if (!o.on()) continue; const a = o.r[0], b = o.r[1], c = o.r[2], d = o.r[3];
     if (p.x > a - R && p.x < c + R && p.y > b - R && p.y < d + R) {
@@ -581,7 +773,8 @@ function cashPos(st, i) {
   const layer = Math.floor(i / 6), j = i % 6;
   return [st.cashX - 0.28 + (j % 2) * 0.56, st.cashY - 0.42 + Math.floor(j / 2) * 0.42, 0.02 + layer * 0.11];
 }
-function addCash(st, v) { if (st.cash.length < 72) st.cash.push(v); else st.cash[rint(0, 71)] += v; }
+// one bill per sold piece; a pile of 72 stops growing and its bills become worth more pieces instead
+function addBill(st) { if (st.cash.length < 72) st.cash.push(1); else st.cash[st.billAt = (st.billAt + 1) % 72]++; }
 
 // ---------- unlocking ----------
 function unlock(pad, fx) {
@@ -622,7 +815,19 @@ function unlock(pad, fx) {
     case 'dairy': dairy.born = born; break;
     case 'pastry': pastry.born = born; break;
     case 'basket3': S.cap += 12; break;
-    case 'season': if (fx) seasonDone(); break;
+    case 'horse': horse.born = born; horse.x = horse.sx = clamp(pl.x + 1.5, 1, 21); horse.y = horse.sy = pl.y; break;
+    case 'season': if (fx) unlockOrchard(); break;
+    case 'trees': addTrees(0, born); break;
+    case 'trees2': addTrees(2, born); break;
+    case 'appleStand': stands.apple.born = born; break;
+    case 'honeyStand': stands.honey.born = born; break;
+    case 'juiceStand': stands.juice.born = born; break;
+    case 'pieStand': stands.pie.born = born; break;
+    case 'press': press.born = born; break;
+    case 'pies': pies.born = born; break;
+    case 'hive': addBees(hives[0], born); break;
+    case 'hive2': addBees(hives[1], born); break;
+    case 'bee': beeBorn = born; if (fx) seasonDone(); break;
   }
   if (fx) {
     const x = ROOM_PAD_IDS.has(pad.id) ? pl.x : pad.x, y = ROOM_PAD_IDS.has(pad.id) ? pl.y : pad.y;
@@ -632,11 +837,13 @@ function unlock(pad, fx) {
   }
 }
 function unlockSouth() { S.confT = 3; sfx.win(); floatText(STAT.x, STAT.y, 2.6, 'South farm unlocked!', '#fff7b0', 20); }
+function unlockOrchard() { S.confT = 3; sfx.win(); floatText(pl.x, pl.y, 2.8, 'Orchard unlocked!', '#fff7b0', 20); }
 // seasons: finishing the farm earns a golden feather; a new season rebuilds the farm with higher prices
 function showWin() {
   const n = S.feathers + 1;
   $('winT').textContent = 'Season ' + n + ' complete!';
-  $('winP').textContent = 'Start a new season: the farm is rebuilt from scratch. Each golden feather raises the prices of your goods by 25% for good, so the early farm grows faster. From the bread stand on, the farm costs more with every feather too. You will have ' + n + (n === 1 ? ' feather' : ' feathers') + ': goods +' + n * 25 + '%.';
+  $('winP').textContent = 'Start a new season: the farm is rebuilt from scratch. Each finished season raises the prices of your goods by 25% for good, so the early farm grows faster. From the bread stand on, the farm costs more with every season too. In the next season your goods sell for ' + n * 25 + '% more.';
+  closeUpgradeMenu();   // the shop would cover the choice
   $('win').hidden = false;
 }
 function seasonDone() { S.confT = 4; sfx.win(); S.spot = true; setTimeout(showWin, 1400); }
@@ -653,7 +860,8 @@ function save() {
   try {
     const p = {}; PADS.forEach(x => { if (!x.done && x.paid > 0) p[x.id] = x.paid; });
     const l = {}; PADS.forEach(x => { if (x.costs && x.lvl) l[x.id] = x.lvl; });
-    localStorage.setItem(KEY, JSON.stringify({ m: S.money, u: PADS.filter(x => x.done && !x.costs).map(x => x.id), p, l, hs: S.helperSpeedLevel, hc: S.helperCapLevel, mu: muted, f: S.feathers, x: Math.floor(S.xp) }));
+    const c = {}; standList.forEach(st => { if (st.due > 0) c[st.type] = st.due; });   // pieces sold, money not collected yet
+    localStorage.setItem(KEY, JSON.stringify({ c, m: S.money, u: PADS.filter(x => x.done && !x.costs).map(x => x.id), p, l, hs: S.helperSpeedLevel, hc: S.helperCapLevel, mu: muted, f: S.feathers, x: Math.floor(S.xp) }));
   } catch (e) { /* private mode: play without saving */ }
 }
 function importSaveFromLink() {
@@ -681,6 +889,7 @@ function load() {
     PADS.forEach(p => { if (p.costs && d.l) for (let i = Math.min(p.costs.length, d.l[p.id] | 0); i > 0; i--) unlock(p, false); });
     PADS.forEach(p => { if (p.done) return; if (d.u && d.u.includes(p.id)) unlock(p, false); else if (d.p && d.p[p.id]) { p.paid = Math.min(p.cost - 1, d.p[p.id] | 0); p.half = p.paid >= p.cost / 2; } });
     plants.forEach(p => { if (p.state === 0) { p.state = 2; p.t = 0; } });
+    if (d.c) for (const st of standList) if (U.has(st.id)) { st.due = clamp(d.c[st.type] | 0, 0, cashCap(st) + 20); for (let i = 0; i < st.due; i++) addBill(st); }
     // a save from before levels gets the experience of every finished season plus what it has bought in this one
     S.xp = Number.isFinite(d.x) && d.x >= 0 ? Math.floor(d.x) : legacyXp();
   } catch (e) { /* ignore a broken save */ }
@@ -694,7 +903,7 @@ function legacyXp() { let x = spentThisSeason(); for (let f = 0; f < S.feathers;
 
 // ---------- player level ----------
 // every coin spent on the farm counts as experience, and the level carries over from season to season;
-// the curve puts the end of the first season near level 12 and the end of the eighth near level 25
+// the curve puts the golden feather of the first season near level 12 and the golden bee near level 17
 const LV_K = 76, LV_P = 3.28;
 const xpFor = L => L <= 1 ? 0 : Math.round(LV_K * Math.pow(L - 1, LV_P));   // experience needed to reach level L
 const levelOf = xp => { let L = 1; while (L < 999 && xpFor(L + 1) <= xp) L++; return L; };
@@ -725,12 +934,14 @@ function showToast(title, text) { $('toastT').textContent = title; $('toastP').t
 const ROOM_CARDS = [
   { id: 'basket', group: 'playerCards', name: 'Basket', icon: 'i_basket', stages: ['basket', 'basket2', 'basket3'], effect: p => '+' + ({ basket: 8, basket2: 10, basket3: 12 })[p.id] + ' carrying slots' },
   { id: 'boots', group: 'playerCards', name: 'Walk speed', icon: 'i_boots', stages: ['boots'], effect: () => '+1.4 walk speed' },
+  { id: 'horse', group: 'playerCards', name: 'Horse', icon: 'i_horse', stages: ['horse'], show: orchardOpen, effect: () => 'Ride fast, collect cash' },
   { id: 'mowers', group: 'helperCards', name: 'Mowers', icon: 'i_worker', stages: ['helper1', 'mowersN', 'helper3', 'mowersS'], effect: () => '+1 mower' },
-  { id: 'carriers', group: 'helperCards', name: 'Carriers', icon: 'i_carrier', stages: ['helper2', 'carriersN', 'helper4', 'carriersS'], effect: () => '+1 carrier' },
+  { id: 'carriers', group: 'helperCards', name: 'Carriers', icon: 'i_carrier', stages: ['helper2', 'carriersN', 'helper4', 'carriersS', 'carriersO'], effect: () => '+1 carrier' },
+  { id: 'pickers', group: 'helperCards', name: 'Pickers', icon: 'i_picker', stages: ['pickers'], show: () => U.has('trees'), effect: () => '+1 apple picker' },
   { id: 'helperSpeed', group: 'helperCards', name: 'Helper speed', icon: 'i_boots', costs: HELPER_SPEED_COSTS, field: 'helperSpeedLevel', req: 'helper1', effect: () => '+0.5 helper speed' },
   { id: 'helperCap', group: 'helperCards', name: 'Helper basket', icon: 'i_basket', costs: HELPER_CAP_COSTS, field: 'helperCapLevel', req: 'helper2', effect: () => '+2 helper slots' },
   // a stand's card shows up once the stand is built
-  ...['corn', 'egg', 'bread', 'milk', 'cheese', 'cake'].map(t => ({ id: t + 'Stand', group: 'standCards', name: t[0].toUpperCase() + t.slice(1) + ' stand', icon: 'i_' + t, stages: [t + 'Cap'], show: () => U.has(t + 'Stand'), effect: () => '+12 room on the stand' })),
+  ...standList.map(st => st.type).map(t => ({ id: t + 'Stand', group: 'standCards', name: t[0].toUpperCase() + t.slice(1) + ' stand', icon: 'i_' + t, stages: [t + 'Cap'], show: () => U.has(t + 'Stand'), effect: () => '+12 goods, cash pile +' + CASH_CAP_UP })),
 ];
 const CARD_OF = {};   // pad id -> the shop card that sells it
 ROOM_CARDS.forEach(c => { if (c.stages) c.stages.forEach(id => { CARD_OF[id] = c; }); });
@@ -741,7 +952,7 @@ let roomMenuOpen = false, roomRefreshT = 0, shopDotT = 0;
 function roomCardState(card) {
   const egg = U.has('statue');
   if (card.stages) {
-    const all = card.stages.map(id => PADBY[id]), stages = all.filter(p => egg || p.y < NORTH_END_Y);
+    const all = card.stages.map(id => PADBY[id]), stages = all.filter(p => partOf(p) <= openPart());
     const size = p => p.costs ? p.costs.length : 1;
     const level = all.reduce((n, p) => n + (p.costs ? p.lvl : Number(p.done)), 0);
     const max = all.reduce((n, p) => n + size(p), 0), open = stages.reduce((n, p) => n + size(p), 0);
@@ -761,7 +972,7 @@ function renderUpgradeMenu() {
     const maxed = state.level >= state.max, later = !maxed && state.level >= state.open;
     ui.button.hidden = !!card.show && !card.show();
     ui.level.textContent = state.level + '/' + state.max;
-    ui.effect.textContent = maxed ? 'Complete' : later ? 'More after the golden egg' : state.effect + (state.reason ? ' · ' + state.reason : '');
+    ui.effect.textContent = maxed ? 'Complete' : later ? 'More after the golden ' + (U.has('statue') ? 'feather' : 'egg') : state.effect + (state.reason ? ' · ' + state.reason : '');
     ui.price.textContent = maxed ? 'MAX' : later ? 'Later' : '$' + state.cost.toLocaleString('en-US');
     ui.button.disabled = maxed || later || !state.ready || S.money < state.cost;
     ui.button.classList.toggle('max', maxed);
@@ -856,28 +1067,41 @@ function updPlayer(dt) {
   else { if (keys.l) jx -= 1; if (keys.r) jx += 1; if (keys.u) jy -= 1; if (keys.d) jy += 1; const l = Math.hypot(jx, jy); if (l > 1) { jx /= l; jy /= l; } }
   const m = Math.hypot(jx, jy); let tvx = 0, tvy = 0;
   if (m > 0.14) {
-    const wx = jx + 2 * jy, wy = 2 * jy - jx, wl = Math.hypot(wx, wy), sp = S.speed * (boostOn('speed') ? 1.45 : 1) * Math.min(1, m * 1.15);
+    const wx = jx + 2 * jy, wy = 2 * jy - jx, wl = Math.hypot(wx, wy), sp = (p.ride ? RIDE_SPEED : S.speed * (boostOn('speed') ? 1.45 : 1)) * Math.min(1, m * 1.15);
     tvx = wx / wl * sp; tvy = wy / wl * sp; p.fdx = wx / wl; p.fdy = wy / wl; p.idle = 0;
   } else p.idle += dt;
   const k = Math.min(1, dt * 14); p.vx += (tvx - p.vx) * k; p.vy += (tvy - p.vy) * k;
   p.x += p.vx * dt; p.y += p.vy * dt; collide(p);
   const spd = Math.hypot(p.vx, p.vy); p.mv = Math.min(1, spd / 2); p.walkT += dt * spd * 2.3;
   faceUpd(p, dt); updSway(p, dt);
+  if (p.ride && spd > 2) sfx.hoof();
+  const work = !p.ride;   // everything but collecting cash is done on foot
 
   // mowing: every grown plant within reach is cut, one every 45 ms
   p.cutCd -= dt; p.cutT = Math.max(0, p.cutT - dt); p.fullT -= dt;
   let free = S.cap - p.stack.length - p.inc, near = false;
-  for (const pt of plants) {
+  if (work) for (const pt of plants) {
     if (pt.state !== 2) continue;
     const dx = pt.x - p.x, dy = pt.y - p.y;
     if (dx * dx + dy * dy < 1.45) { near = true; if (free > 0 && p.cutCd <= 0) { cutPlant(pt, p); free--; p.cutCd = 0.045; p.cutT = 0.3; } }
   }
   if (near && free <= 0 && p.fullT <= 0) { floatText(p.x, p.y, 2.2 + p.stack.length * 0.2, 'FULL!', '#ffe27a', 16); p.fullT = 1.6; }
 
+  // apples lying on the grass are picked up the same way, and a trunk in the way gets shaken
+  if (work) for (let i = loose.length - 1; i >= 0; i--) {
+    const l = loose[i]; if (l.fall < FALL_T || (l.x - p.x) * (l.x - p.x) + (l.y - p.y) * (l.y - p.y) > 1.1) continue;
+    if (free > 0) { if (p.cutCd <= 0) { takeLoose(l, p); free--; p.cutCd = 0.045; } } else if (p.fullT <= 0) { floatText(p.x, p.y, 2.2 + p.stack.length * 0.2, 'FULL!', '#ffe27a', 16); p.fullT = 1.6; }
+  }
+  for (const t of trees) {
+    const dx = p.x - t.x, dy = p.y - t.y, d = Math.hypot(dx, dy) || 0.01; if (d > TRUNK + 0.06) continue;
+    if (d < TRUNK) { p.x = t.x + dx / d * TRUNK; p.y = t.y + dy / d * TRUNK; }
+    if (work && t.state === RIPE && t.down < APPLES && p.mv > 0.2) shakeTree(t, p);
+  }
+
   // drop / pick-up zones
   p.xfer -= dt;
   for (const z of zones) {
-    z.in = false; if (!z.on()) continue;
+    z.in = false; if (!work || !z.on()) continue;
     if (Math.abs(p.x - z.x) < 1.0 && Math.abs(p.y - z.y) < 1.0) { z.in = true; if (p.xfer <= 0 && doXfer(z, p)) p.xfer = 0.06; }
   }
   // cash piles
@@ -889,7 +1113,7 @@ function updPlayer(dt) {
       if (st.cash.length && p.cashCd <= 0) {
         const take = st.cash.length > 30 ? 3 : 1; p.cashCd = 0.035;
         for (let i = 0; i < take && st.cash.length; i++) {
-          const v = st.cash.pop(), c = cashPos(st, st.cash.length);
+          const n = st.cash.pop(), v = n * piecePrice(st), c = cashPos(st, st.cash.length); st.due -= n;
           fly('cash', c[0], c[1], c[2], () => [p.x, p.y, 1.0], 0.22, () => { S.money += v; gainAcc += v; gainT = 0.3; incomeAcc += v; sfx.cash(); }, 0.9);
         }
       }
@@ -897,7 +1121,7 @@ function updPlayer(dt) {
   }
   // unlock pads: stand still on one and the money flows into it
   for (const pad of PADS) {
-    if (ROOM_PAD_IDS.has(pad.id) || !padVisible(pad)) { pad.on = false; continue; }
+    if (!work || ROOM_PAD_IDS.has(pad.id) || !padVisible(pad)) { pad.on = false; continue; }
     pad.on = Math.abs(p.x - pad.x) < 1.0 && Math.abs(p.y - pad.y) < 1.0;
     if (!pad.on) pad.lock = false;   // a repeatable pad sells one level per visit: step off it to buy the next
     if (pad.on && !pad.lock && p.idle > 0.25 && S.money > 0) {
@@ -914,9 +1138,9 @@ function updPlayer(dt) {
   // a locked pad under the farmer explains what has to be bought before it opens
   lockedOn = null;
   for (const pad of PADS) if (!ROOM_PAD_IDS.has(pad.id) && Math.abs(p.x - pad.x) < 1.0 && Math.abs(p.y - pad.y) < 1.0 && padTeased(pad)) lockedOn = pad;
-  // after the season is finished, standing on the feather spot opens the new-season choice again
-  if (U.has('season')) {
-    const on = Math.abs(p.x - PADBY.season.x) < 1.0 && Math.abs(p.y - PADBY.season.y) < 1.0;
+  // after the season is finished, standing on the spot of the golden bee opens the new-season choice again
+  if (work && U.has('bee')) {
+    const on = Math.abs(p.x - PADBY.bee.x) < 1.0 && Math.abs(p.y - PADBY.bee.y) < 1.0;
     if (!on) S.spot = false; else if (!S.spot && p.idle > 0.5 && $('win').hidden) { S.spot = true; showWin(); }
   }
   if (gainAcc > 0) { gainT -= dt; if (gainT <= 0) { floatText(p.x, p.y, 2.4, '+' + gainAcc, '#b8ff9a', 18); gainAcc = 0; } }
@@ -927,6 +1151,48 @@ function bendFrom(p, c) {
   const dx = p.x - c.x, dy = p.y - c.y, d2 = dx * dx + dy * dy; if (d2 > 0.8) return 0;
   return ((dx - dy) >= 0 ? 1 : -1) * (1 - Math.sqrt(d2) / 0.9) * 0.4;
 }
+// one button: it calls the horse and gets the farmer into the saddle, and the next press gets them down again
+function toggleRide() {
+  if (!U.has('horse')) return;
+  if (pl.ride) {
+    pl.ride = false; pl.walkT = 0; const s = horseSpot(); horse.sx = s.x; horse.sy = s.y; sfx.drop();
+  } else if (horse.call) { horse.call = false; horse.sx = horse.x; horse.sy = horse.y; }
+  else {
+    horse.call = true; sfx.neigh();
+    // a horse left far away starts just off the screen, so it arrives within a second or so
+    if (dist(horse.x, horse.y, pl.x, pl.y) > 14) { horse.x = LANE; horse.y = clamp(pl.y + (horse.y > pl.y ? 13 : -13), 1, farmEnd() - 1); if (Math.abs(horse.y - pl.y) < 9) horse.y = clamp(pl.y + (horse.y > pl.y ? -13 : 13), 1, farmEnd() - 1); }
+  }
+}
+const inObst = (x, y, r) => OBST.some(o => o.on() && x > o.r[0] - r && x < o.r[2] + r && y > o.r[1] - r && y < o.r[3] + r);
+// where the horse waits: beside the farmer, off the marked spots and off the lane when there is room
+function horseSpot() {
+  let best = { x: pl.x, y: pl.y }, bs = 1e9;
+  for (let i = 0; i < 16; i++) {
+    const a = i * Math.PI / 8, r = 1.7, x = pl.x + Math.cos(a) * r, y = pl.y + Math.sin(a) * r;
+    if (x < 0.9 || x > 21.1 || y < 0.9 || y > farmEnd() - 0.9 || inObst(x, y, 0.4)) continue;
+    let s = Math.abs(x - LANE) < 1 ? 1 : 0;
+    if (zones.some(z => z.on() && dist(z.x, z.y, x, y) < 1.5) || standList.some(st => U.has(st.id) && dist(st.cashX, st.cashY, x, y) < 1.5)) s += 2;
+    if (PADS.some(p => !ROOM_PAD_IDS.has(p.id) && padVisible(p) && dist(p.x, p.y, x, y) < 1.6)) s += 2;
+    if (s < bs) { bs = s; best = { x, y }; }
+  }
+  return best;
+}
+function updHorse(dt) {
+  if (!U.has('horse')) return;
+  const h = horse;
+  if (pl.ride) {
+    const spd = Math.hypot(pl.vx, pl.vy); h.x = pl.x; h.y = pl.y; h.fx = pl.fx; h.mv = pl.mv; h.walkT += dt * spd * 1.9;
+  } else if (h.call) {
+    // down the lane to the farmer's row, then straight to them
+    const far = Math.abs(h.y - pl.y) > 1.6, tx = far ? LANE : pl.x, ty = far && Math.abs(h.x - LANE) > 0.5 ? h.y : pl.y;
+    step(h, tx, ty, CALL_SPEED, dt); sfx.hoof();
+    if (dist(h.x, h.y, pl.x, pl.y) < 0.7) { h.call = false; pl.ride = true; boardFx(); }
+  } else if (dist(h.x, h.y, h.sx, h.sy) > 0.06) step(h, h.sx, h.sy, 3.2, dt);
+  else { h.mv = 0; h.vx = h.vy = 0; }
+  if (!pl.ride) { const sx = h.fdx - h.fdy; if (h.mv && Math.abs(sx) > 0.15) h.fx = sx > 0 ? 1 : -1; }
+  h.d = h.x + h.y;
+}
+function boardFx() { for (let i = 0; i < 8; i++) part(pl.x, pl.y, 0.1, rnd(-2, 2), rnd(-2, 2), rnd(0.5, 1.5), 0.6, '#e8d2a0', rnd(3, 5), 4, 1); sfx.drop(); }
 function updPlants(dt) {
   const k = Math.min(1, dt * 9);
   for (const p of plants) {
@@ -1049,13 +1315,18 @@ function updStands(dt) {
     const c = customers[i], st = c.st;
     if (c.state === 'in') { if (follow(c, 3.1, dt)) { c.state = 'wait'; c.fdx = -1; c.fdy = 0; } }
     else if (c.state === 'wait') {
+      // with the cash pile full a new customer waits at the stand until the farmer picks the money up
+      c.held = !c.served && cashFull(st);
+      if (!c.served && !c.held) { c.served = true; st.owed += c.want; }
+      if (c.held) { faceUpd(c, dt); c.d = c.x + c.y; continue; }
       c.t -= dt;
       if (c.t <= 0 && st.store.n > 0 && c.got + c.inc < c.want) {
         st.store.n--; c.inc++; c.t = 0.16;
         fly(st.type, 21.7, c.y, 1.0, () => [c.x, c.y, 0.9], 0.22, () => { c.inc--; c.got++; }, 0.6);
       }
       if (c.got >= c.want) {
-        for (let k = 0; k < c.want; k++) fly('cash', c.x, c.y, 1.0, () => cashPos(st, st.cash.length), 0.34 + k * 0.05, () => addCash(st, Math.round(st.price * mult())), 1.3);
+        for (let k = 0; k < c.want; k++) fly('cash', c.x, c.y, 1.0, () => cashPos(st, st.cash.length), 0.34 + k * 0.05, () => addBill(st), 1.3);
+        st.owed -= c.want; st.due += c.want;
         if (dist(c.x, c.y, pl.x, pl.y) < 10) sfx.sale();
         c.state = 'out'; c.look.bag = true; c.path = [{ x: 23.9, y: c.y }, { x: 23.9 + rnd(-0.3, 0.3), y: c.exitY }];
         st.slots[c.slot] = null; st.spawnT = Math.min(st.spawnT, rnd(0.8, 1.8));
@@ -1065,14 +1336,20 @@ function updStands(dt) {
   }
 }
 
-// helpers: a mower (cuts corn, feeds whoever needs corn) and a carrier (moves eggs and bread)
-const inField = (x, y) => x >= 14.2 ? 0 : (y > 8.9 && y < 19.1) ? 1 : (y > 37.9 && y < 46.1) ? 2 : 0;
+// helpers: a mower (cuts corn, feeds whoever needs corn), a carrier (moves goods) and a picker (shakes the apple trees)
+const inField = (x, y) => x >= 14.2 ? 0 : (y > 8.9 && y < 19.1) ? 1 : (y > 37.9 && y < 46.1) ? 2 : (x < 11.4 && y > 62 && y < 79) ? 3 : 0;
+// the hives stand between the lane and the trees, so pickers go around them
+const rowPast = y => { for (const h of hives) if (U.has(h.id) && Math.abs(y - h.y) < 1.4) return h.y + (y < h.y ? -1.4 : 1.4); return y; };
 function route(h, tx, ty) {
   h.path.length = 0;
   const fa = inField(h.x, h.y);
-  if (!(fa && fa === inField(tx, ty))) {
-    if (Math.abs(h.x - LANE) > 0.4) h.path.push({ x: LANE, y: h.y });
-    if (Math.abs(h.y - ty) > 0.4) h.path.push({ x: LANE, y: ty });
+  const fb = inField(tx, ty);
+  if (!(fa && fa === fb)) {
+    const ya = fa === 3 ? rowPast(h.y) : h.y, yb = fb === 3 ? rowPast(ty) : ty;
+    if (fa === 3) h.path.push({ x: 11, y: ya });
+    if (Math.abs(h.x - LANE) > 0.4) h.path.push({ x: LANE, y: ya });
+    if (Math.abs(ya - yb) > 0.4) h.path.push({ x: LANE, y: yb });
+    if (fb === 3) h.path.push({ x: 11, y: yb });
   }
   h.path.push({ x: tx, y: ty }); h.state = 'go';
 }
@@ -1092,8 +1369,21 @@ function nearestPlant(h) {
   }
   return best;
 }
+// apples on the grass first, then the nearest ripe tree that still has room under it
+function nearestFruit(h) {
+  let best = null, bd = 1e9; const taken = q => q.claim && q.claim !== h && q.claim.tp === q;
+  for (const l of loose) if (l.fall >= FALL_T && !taken(l)) { const d = dist(l.x, l.y, h.x, h.y); if (d < bd) { bd = d; best = l; } }
+  for (const t of trees) if (t.state === RIPE && t.down < APPLES && !taken(t)) { const d = dist(t.x, t.y, h.x, h.y) + 3; if (d < bd) { bd = d; best = t; } }
+  return best;
+}
 function decide(h) {
   const free = h.cap - h.stack.length - h.inc;
+  if (h.kind === 'fruit') {
+    const g = free > 0 ? nearestFruit(h) : null, z = h.stack.length && (!g || free <= 0) ? bestDrop('apple') : null;
+    if (g) { h.job = 'fruit'; h.tp = g; g.claim = h; if (g.type) route(h, g.x, g.y); else route(h, g.x + 0.85, g.y + 0.3); }
+    else if (z) { h.job = 'drop'; h.zone = z; route(h, z.x, z.y); } else h.wait = 0.5;
+    return;
+  }
   if (h.kind === 'harv') {
     const g = free > 0 ? nearestPlant(h) : null;
     if (h.stack.length && !g) {
@@ -1108,8 +1398,12 @@ function decide(h) {
     if (z) { h.job = 'drop'; h.zone = z; route(h, z.x, z.y); } else h.wait = 0.6;
     return;
   }
+  // carriers look for work on their own side of the farm first, the orchard or the rest, so they do not walk all day
   let best = null, bn = 1;
-  for (const z of zones) if (z.kind === 'pick' && z.on() && z.store.n > bn && bestDrop(z.type)) { best = z; bn = z.store.n; }
+  for (const own of [true, false]) {
+    for (const z of zones) if (z.kind === 'pick' && z.on() && z.store.n > bn && (z.y > SOUTH) === (h.home.y > SOUTH) === own && bestDrop(z.type)) { best = z; bn = z.store.n; }
+    if (best) break;
+  }
   if (best) { h.job = 'pick'; h.zone = best; h.xw = 0; route(h, best.x, best.y); }
   else if (dist(h.x, h.y, h.home.x, h.home.y) > 0.5) { h.job = 'home'; route(h, h.home.x, h.home.y); }
   else h.wait = 0.4;
@@ -1127,6 +1421,12 @@ function updHelpers(dt) {
           if (p.state === 2 && (p.x - h.x) * (p.x - h.x) + (p.y - h.y) * (p.y - h.y) < 0.95) { cutPlant(p, h); h.cutCd = 0.13; h.cutT = 0.3; break; }
         }
         if (arrived || free <= 0 || !h.tp || h.tp.state !== 2) { if (h.tp && h.tp.claim === h) h.tp.claim = null; h.tp = null; h.state = 'idle'; h.path.length = 0; }
+      } else if (h.job === 'fruit') {
+        let free = h.cap - h.stack.length - h.inc;
+        if (free > 0 && h.cutCd <= 0) for (const l of loose) if (l.fall >= FALL_T && (l.x - h.x) * (l.x - h.x) + (l.y - h.y) * (l.y - h.y) < 0.6) { takeLoose(l, h); h.cutCd = 0.13; free--; break; }
+        const t = h.tp;
+        if (t && !t.type && arrived && t.state === RIPE && t.down < APPLES) { shakeTree(t, h); h.wait = 0.55; }
+        if (arrived || free <= 0 || t.gone || (!t.type && t.state !== RIPE)) { if (t.claim === h) t.claim = null; h.tp = null; h.state = 'idle'; h.path.length = 0; }
       } else if (arrived) { if (h.job === 'home') { h.state = 'idle'; h.wait = 0.4; } else { h.state = 'xfer'; h.xfer = 0.15; h.xw = 0; } }
     } else if (h.state === 'xfer') {
       halt(h); h.xfer -= dt;
@@ -1169,7 +1469,7 @@ function updBoosts(dt) {
   if (k) {
     k.t -= dt;
     if (Math.random() < dt * 5) part(k.x + rnd(-0.4, 0.4), k.y + rnd(-0.4, 0.4), rnd(0.7, 1.5), 0, 0, 0.7, 0.8, '#fff7b0', rnd(2, 3.5), 0, 1);
-    if (Math.abs(pl.x - k.x) < 0.8 && Math.abs(pl.y - k.y) < 0.8) takeBoost(k); else if (k.t <= 0) boost.pick = null;
+    if (!pl.ride && Math.abs(pl.x - k.x) < 0.8 && Math.abs(pl.y - k.y) < 0.8) takeBoost(k); else if (k.t <= 0) boost.pick = null;
     return;
   }
   const avail = BOOSTS.filter(b => S.level >= b.level);
@@ -1178,7 +1478,7 @@ function updBoosts(dt) {
   if (boost.spawnT <= 0) { boost.spawnT = rnd(180, 330); spawnBoost(pick(avail)); }
 }
 function spawnBoost(b) {
-  const maxY = U.has('statue') ? 59.5 : 28.4;
+  const maxY = [28.4, 59.5, 93][openPart()];
   for (let i = 0; i < 30; i++) {
     const x = LANE + rnd(-0.45, 0.45), y = clamp(pl.y + rnd(-8, 8), 1.4, maxY);
     if (dist(x, y, pl.x, pl.y) < 3) continue;
@@ -1195,7 +1495,7 @@ function takeBoost(k) {
   } else { boost.active[k.b.id] = k.b.dur; floatText(k.x, k.y, 1.8, k.b.name + '!', '#fff', 17); }
 }
 
-let hudMoney = -1, hudCap = '', hudLvl = -1, hudXp = -1, hudBoost = '', saveT = 0;
+let hudMoney = -1, hudCap = '', hudLvl = -1, hudXp = -1, hudBoost = '', hudHorse = 0, saveT = 0;
 function updHud(dt) {
   S.shown += (S.money - S.shown) * Math.min(1, dt * 12); if (Math.abs(S.money - S.shown) < 0.6) S.shown = S.money;
   const m = Math.round(S.shown);
@@ -1208,12 +1508,14 @@ function updHud(dt) {
   const b = BOOSTS.filter(x => boostOn(x.id)).map(x => x.name + ' ' + Math.ceil(boost.active[x.id]) + 's').join(' · ');
   if (b !== hudBoost) { hudBoost = b; $('boost').hidden = !b; $('boostTxt').textContent = b; }
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').hidden = true; }
+  const hb = !U.has('horse') ? 0 : pl.ride ? 2 : horse.call ? 3 : 1;
+  if (hb !== hudHorse) { hudHorse = hb; const b = $('horseBtn'); b.hidden = !hb; b.classList.toggle('on', hb > 1); b.setAttribute('aria-label', hb === 2 ? 'Get off the horse' : 'Ride the horse'); }
   saveT += dt; if (saveT > 5) { saveT = 0; save(); }
 }
 
 function update(dt) {
   time += dt;
-  updPlayer(dt); updPlants(dt); updCoop(dt); updBakery(dt); updPasture(dt); updProcs(dt); updStands(dt); updHelpers(dt); updBoosts(dt); updFx(dt);
+  updPlayer(dt); updHorse(dt); updPlants(dt); updCoop(dt); updBakery(dt); updPasture(dt); updProcs(dt); updOrchard(dt); updStands(dt); updHelpers(dt); updBoosts(dt); updFx(dt);
   const k = Math.min(1, dt * 5);
   cam.x += (pl.x + pl.vx * 0.22 - cam.x) * k; cam.y += (pl.y + pl.vy * 0.22 - cam.y) * k;
   updHud(dt);
@@ -1226,8 +1528,9 @@ let camOy = -1;
 
 // ---------- drawing: characters ----------
 function drawStack(ch) {
-  let z = 0.74; const n = ch.stack.length;
-  spr(SPR.pack, PX(ch.x + ch.bx, ch.y + ch.by), PY(ch.x + ch.bx, ch.y + ch.by, 0.5));
+  const up = ch.ride ? RIDE_Z : 0;
+  let z = 0.74 + up; const n = ch.stack.length;
+  spr(SPR.pack, PX(ch.x + ch.bx, ch.y + ch.by), PY(ch.x + ch.bx, ch.y + ch.by, 0.5 + up));
   for (let i = 0; i < n; i++) {
     const t = ch.stack[i], s = ch.sway[i] || ZERO, x = ch.x + ch.bx + s.x, y = ch.y + ch.by + s.y;
     spr(SPR[t], PX(x, y), PY(x, y, z)); z += IH[t];
@@ -1278,7 +1581,7 @@ function person(px, py, o) {
   g.restore();
 }
 function drawChar(ch, o) {
-  const px = PX(ch.x, ch.y), py = PY(ch.x, ch.y), g = ctx;
+  const px = PX(ch.x, ch.y), py = PY(ch.x, ch.y, ch.ride ? RIDE_Z + Math.abs(Math.sin(horse.walkT * 0.5)) * 0.09 * ch.mv : 0), g = ctx;
   let sc = 1;
   if (ch.born !== undefined) { sc = pop(ch.born); if (sc <= 0) return; }
   if (o.tool && ch.cutT > 0) {
@@ -1288,10 +1591,10 @@ function drawChar(ch, o) {
     g.strokeStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.arc(0, 0, 0.72, a0 + 3.1, a0 + 4.4); g.stroke();
     g.restore();
   }
-  g.fillStyle = 'rgba(0,0,0,.17)'; E(g, px, py, 11 * sc, 5.2 * sc);
+  if (!ch.ride) { g.fillStyle = 'rgba(0,0,0,.17)'; E(g, px, py, 11 * sc, 5.2 * sc); }
   const behind = (ch.bx + ch.by) < 0, pack = o.pack && sc === 1;
   if (pack && behind) drawStack(ch);
-  o.walk = ch.walkT; o.mv = ch.mv; o.fx = ch.fx; o.front = ch.front; o.cut = o.tool ? ch.cutT : 0;
+  o.walk = ch.walkT; o.mv = ch.ride ? 0 : ch.mv; o.fx = ch.fx; o.front = ch.front; o.cut = o.tool ? ch.cutT : 0;
   if (sc !== 1) { const keep = o.sc; o.sc = (keep || 1) * sc; person(px, py, o); o.sc = keep; } else person(px, py, o);
   if (pack && !behind) drawStack(ch);
 }
@@ -1323,7 +1626,40 @@ function drawPlant(p) {
   g.drawImage(sp.c, -sp.ax, -sp.ay, sp.w, sp.h); g.restore();
 }
 
+function drawAppleTree(t) {
+  const g = ctx, s = pop(t.born); if (s <= 0) return;
+  const sp = SPR['apple' + t.state], a = t.shake > 0 ? Math.sin(t.shake * 48) * 0.09 * (t.shake / 0.6) : Math.sin(time * 1.1 + t.ph) * 0.012;
+  g.save(); g.translate(t.px, t.py); g.globalAlpha = t.alpha; g.rotate(a); if (s !== 1) g.scale(s, s);
+  g.drawImage(sp.c, -sp.ax, -sp.ay, sp.w, sp.h); g.restore();
+}
+function drawLoose(l) {
+  if (l.fall < 0) return;
+  const g = ctx, k = clamp(l.fall / FALL_T, 0, 1), x = l.x0 + (l.x - l.x0) * k, y = l.y0 + (l.y - l.y0) * k;
+  g.fillStyle = 'rgba(0,0,0,.16)'; E(g, l.px, l.py, 7, 3);
+  g.save(); g.translate(PX(x, y), PY(x, y, l.z)); g.rotate(l.ph); spr(SPR[l.type], 0, 0); g.restore();
+}
+function drawBees() {
+  const g = ctx;
+  for (const b of bees) {
+    if (b.state === 'home' && room(b.h.store) <= 0) continue;   // a full hive rests
+    const w = b.state === 'home' ? 0.5 : 0.16, x = b.x + Math.sin(time * 2.3 + b.ph) * w, y = b.y + Math.cos(time * 1.9 + b.ph) * w, px = PX(x, y), py = PY(x, y, b.z + Math.sin(time * 5 + b.ph) * 0.12);
+    if (px < vx0 - 20 || px > vx1 + 20 || py < vy0 - 20 || py > vy1 + 20) continue;
+    g.save(); g.translate(px, py); g.scale(b.fx, 1); spr(SPR.bee, 0, 0); if (b.state === 'back') { g.fillStyle = '#f5a61d'; E(g, 1, 5, 2.2, 2.4); } g.restore();
+  }
+}
 // ---------- drawing: buildings ----------
+function drawHive(h) {
+  const { x, y } = h, g = ctx;
+  BOX(x - 0.75, y - 0.65, x + 0.65, y + 0.65, 0, 0.3, '#c9965a', '#8a5a2c', '#a8713c');
+  BOX(x - 0.62, y - 0.52, x + 0.52, y + 0.52, 0.3, 0.95, '#f6d98a', '#d9a13a', '#efbd55');
+  BOX(x - 0.62, y - 0.52, x + 0.52, y + 0.52, 1.0, 1.55, '#f6d98a', '#d9a13a', '#efbd55');
+  BOX(x - 0.74, y - 0.64, x + 0.64, y + 0.64, 1.55, 1.72, '#ffffff', '#c3ccd2', '#e3e9ee');
+  const ex = PX(x + 0.53, y), ey = PY(x + 0.53, y, 0.52); g.fillStyle = '#4a2f14'; E(g, ex, ey, 4.6, 2.6, -0.46);
+}
+function drawGoldenBee() {
+  const x = 12.8, y = 93.2, g = ctx; BOX(x - 0.6, y - 0.6, x + 0.6, y + 0.6, 0, 0.55, '#e9e4da', '#b9b2a4', '#cfc8ba');
+  const px = PX(x, y), py = PY(x, y, 1.5) + Math.sin(time * 2) * 2; g.fillStyle = 'rgba(0,0,0,.18)'; E(g, px, PY(x, y, 0.55), 15, 6); spr(SPR.i_bee, px, py, 1.7);
+}
 function pile(type, n, x, y, z, nx, dx, ny, dy, lh) {
   const s = SPR[type], per = nx * ny;
   for (let i = 0; i < n; i++) {
@@ -1427,6 +1763,8 @@ function drawWorkshop(oy, lit, wall, side, roofA, roofB, ridge) {
 function drawBakery() { drawWorkshop(0, bakery.baking, '#f6e7c6', '#e5cfa5', '#a3432f', '#d4603f', '#e98a66'); }
 function drawDairy() { drawWorkshop(26, dairy.busy, '#eef4f8', '#d5e0e8', '#2f6f9f', '#4a93c8', '#8cc3ea'); }
 function drawPastry() { drawWorkshop(33, pastry.busy, '#ffeaf3', '#f3cfe0', '#a8457a', '#d46aa0', '#f0a6cc'); }
+function drawPress() { drawWorkshop(press.y0 - 21, press.busy, '#f3f6dd', '#d9e0b4', '#4d7f2c', '#74ad43', '#a9d678'); }
+function drawPies() { drawWorkshop(pies.y0 - 21, pies.busy, '#fbe9d2', '#ecd0ab', '#8d4a1f', '#bd6c30', '#e39a5c'); }
 function drawCrate(oy, items) {
   oy = oy || 0; items = items || [['corn', bakery.corn], ['egg', bakery.egg]];
   BOX(13.3, 21.4 + oy, 14.1, 23.0 + oy, 0, 0.45, '#8f6a3c', '#a97a43', '#c08f52');
@@ -1448,6 +1786,28 @@ function drawStatue() {
   gr.addColorStop(0, '#fff3a8'); gr.addColorStop(0.45, '#ffd23f'); gr.addColorStop(1, '#c98a00');
   g.fillStyle = gr; E(g, px, py - 23 + b, 16, 21);
   g.fillStyle = 'rgba(255,255,255,.7)'; E(g, px - 6, py - 31 + b, 3.4, 6.5, -0.4);
+}
+function drawHorse(h) {
+  const g = ctx, px = PX(h.x, h.y), py = PY(h.x, h.y), t = h.walkT, m = h.mv, bob = Math.abs(Math.sin(t * 0.5)) * 2.7 * m, graze = !m && !pl.ride ? Math.max(0, Math.sin(time * 0.5)) : 0;
+  g.fillStyle = 'rgba(0,0,0,.17)'; E(g, px, py, 26, 9);
+  g.save(); g.translate(px, py); g.scale(h.fx < 0 ? -HORSE_K : HORSE_K, HORSE_K); g.lineCap = 'round'; g.lineJoin = 'round';
+  // legs: the far pair is darker, both pairs swing against each other
+  const leg = (x, a, col) => { const s = Math.sin(t * 0.5 + a) * m; g.strokeStyle = col; g.lineWidth = 4.2; g.beginPath(); g.moveTo(x, -16 - bob); g.lineTo(x + s * 4, -8); g.lineTo(x + s * 7.5, -1.6 - Math.max(0, Math.cos(t * 0.5 + a)) * 3.4 * m); g.stroke(); g.fillStyle = '#3a2416'; E(g, x + s * 7.5, -1.4 - Math.max(0, Math.cos(t * 0.5 + a)) * 3.4 * m, 2.7, 1.9); };
+  leg(-10.5, 0.7, '#87492a'); leg(9.5, 3.8, '#87492a');
+  g.translate(0, -bob);
+  g.strokeStyle = '#4a2a18'; g.lineWidth = 5; g.beginPath(); g.moveTo(-16, -25); g.quadraticCurveTo(-23 - 3 * m, -22, -22 - 5 * m, -10 - 5 * m + Math.sin(time * 2.2) * 1.2); g.stroke();
+  g.fillStyle = '#a8643a'; E(g, 0, -22, 17.5, 8.8); g.fillStyle = '#b9764a'; E(g, -3, -25, 12, 4);
+  // neck and head; a horse left alone lowers its head to graze now and then
+  g.save(); g.translate(12.5, -24); g.rotate(graze * 1.35 + Math.sin(t * 0.5) * 0.06 * m);
+  g.fillStyle = '#4a2a18'; g.beginPath(); g.moveTo(-6, 0); g.quadraticCurveTo(-4.5, -14, 4, -22); g.lineTo(9, -17); g.lineTo(3, 2); g.closePath(); g.fill();
+  g.fillStyle = '#a8643a'; g.beginPath(); g.moveTo(-3.4, 2); g.quadraticCurveTo(-1, -12, 6, -20.5); g.lineTo(11, -15); g.quadraticCurveTo(6, -7, 6.5, 4); g.closePath(); g.fill();
+  E(g, 11.6, -15.6, 8, 4.5, 0.55); TRI(g, 4.4, -18.5, 5.4, -25.5, 9, -19.4);
+  g.fillStyle = '#e9cfb4'; E(g, 16, -12.6, 3.2, 3, 0.4); g.fillStyle = '#22160e'; E(g, 10.4, -17.4, 1.2, 1.4); E(g, 17.4, -13, 0.7, 0.8);
+  g.restore();
+  // blanket and saddle
+  g.fillStyle = '#d2523a'; RF(g, -8.5, -31.5, 15, 13, 4); g.fillStyle = '#ffd94a'; g.fillRect(-8, -20.4, 14, 1.7); g.fillStyle = '#6b3f22'; RF(g, -6, -33, 10.5, 5, 2.5);
+  g.restore();
+  g.save(); g.translate(px, py); g.scale(h.fx < 0 ? -HORSE_K : HORSE_K, HORSE_K); leg(-7, 3.8, '#a8643a'); leg(12.5, 0.7, '#a8643a'); g.restore();
 }
 function drawCow(c) {
   const g = ctx, px = PX(c.x, c.y), py = PY(c.x, c.y), hop = c.lay > 0 ? Math.sin((0.5 - c.lay) / 0.5 * Math.PI) * 3 : 0;
@@ -1491,7 +1851,11 @@ function fenceSeg(xa, ya, xb, yb, kind, on, endPost) {
 function buildWorld() {
   addField(FA, true);
   // farm perimeter
-  for (let x = 0; x < 22; x++) { fenceSeg(x, 0, x + 1, 0, 'wood'); fenceSeg(x, SOUTH, x + 1, SOUTH, 'wood', null, x === 21); }
+  for (let x = 0; x < 22; x++) { fenceSeg(x, 0, x + 1, 0, 'wood'); fenceSeg(x, SOUTH, x + 1, SOUTH, 'wood', () => !orchardOpen(), x === 21); fenceSeg(x, ORCHARD_END, x + 1, ORCHARD_END, 'wood', orchardOpen, x === 21); }
+  for (let y = SOUTH; y < ORCHARD_END - 0.1; y += 1.04) {
+    const yb = Math.min(ORCHARD_END, y + 1.04); fenceSeg(0, y, 0, yb, 'wood', orchardOpen);
+    fenceSeg(22, y, 22, yb, 'picket', () => orchardOpen() && !standList.some(st => U.has(st.id) && yb > st.c - 1.6 && y < st.c + 1.6));
+  }
   for (let y = 0; y < 61; y++) fenceSeg(0, y, 0, y + 1, 'wood');
   fenceSeg(0, 61, 0, SOUTH, 'wood');
   for (let y = 0; y < 61; y++) fenceSeg(22, y, 22, y + 1, 'picket', () => !standList.some(st => U.has(st.id) && y + 1 > st.c - 1.6 && y < st.c + 1.6));
@@ -1522,6 +1886,19 @@ function buildWorld() {
   addStatic(10.15 + 56.5, 10.15, 56.5, () => withPop(pastry.born, 10.15, 56.5, drawPastry), hasPastry);
   addStatic(13.7 + 55.2, 13.7, 55.2, () => withPop(pastry.born, 13.7, 55.2, () => drawCrate(33, [['bread', pastry.ins.bread], ['egg', pastry.ins.egg], ['milk', pastry.ins.milk]])), hasPastry);
   addStatic(13.7 + 57.8, 13.7, 57.8, () => withPop(pastry.born, 13.7, 57.8, () => drawShelf(33, 'cake', pastry.out, '#ffe3ef', '#c44c88', '#e86aa6')), hasPastry);
+  // the juice press and the pie bakery
+  for (const [b, draw, shelf] of [[press, drawPress, ['#e3efc4', '#4d7f2c', '#74ad43']], [pies, drawPies, ['#fbe0bf', '#9a5524', '#bd6c30']]]) {
+    const on = () => U.has(b.id), y = b.y0, oy = y - 21;
+    addStatic(10.15 + y + 2.5, 10.15, y + 2.5, () => withPop(b.born, 10.15, y + 2.5, draw), on);
+    addStatic(13.7 + y + 1.2, 13.7, y + 1.2, () => withPop(b.born, 13.7, y + 1.2, () => drawCrate(oy, Object.entries(b.ins))), on);
+    addStatic(13.7 + y + 3.8, 13.7, y + 3.8, () => withPop(b.born, 13.7, y + 3.8, () => drawShelf(oy, b.outType, b.out, ...shelf)), on);
+  }
+  // beehives with a shelf of honey jars, and the golden bee
+  for (const h of hives) {
+    addStatic(h.x + h.y, h.x, h.y, () => withPop(h.born, h.x, h.y, () => drawHive(h)), () => U.has(h.id));
+    addStatic(13.7 + h.y, 13.7, h.y, () => withPop(h.born, 13.7, h.y, () => drawShelf(h.y - 24.8, 'honey', h.store, '#fbe6b4', '#a8713c', '#c9965a')), () => U.has(h.id));
+  }
+  addStatic(12.8 + 93.2, 12.8, 93.2, () => withPop(beeBorn, 12.8, 93.2, drawGoldenBee), () => U.has('bee'));
   // stands and their cash piles
   for (const st of standList) {
     addStatic(21.7 + st.c, 21.7, st.c, () => withPop(st.born, 21.7, st.c, () => drawStand(st)), () => U.has(st.id));
@@ -1530,9 +1907,11 @@ function buildWorld() {
   addStatic(STAT.x + STAT.y, STAT.x, STAT.y, () => withPop(statueBorn, STAT.x, STAT.y, drawStatue), () => U.has('statue'));
   // trees, bushes, grass tufts (fixed seed so the scenery is the same every time)
   const R = seeded(20261213), placed = [];
-  const tryPlace = (x, y, sprite, minD) => {
+  const tryPlace = (x, y, sprite, minD, on) => {
     for (const p of placed) if (dist(p[0], p[1], x, y) < minD) return;
-    placed.push([x, y]); const s = SPR[sprite]; addStatic(x + y, x, y, () => spr(s, PX(x, y), PY(x, y)));
+    placed.push([x, y]); const s = SPR[sprite];
+    // what grows where the orchard will be makes way for it
+    addStatic(x + y, x, y, () => spr(s, PX(x, y), PY(x, y)), on || (y > SOUTH && x > -0.8 && x < 22.8 ? () => !orchardOpen() : undefined));
   };
   for (let i = 0; i < 270; i++) {
     const r = R(), big = R() < 0.6;
@@ -1540,6 +1919,17 @@ function buildWorld() {
     else if (r < 0.55) { const x = -7 + R() * 28; tryPlace(x, -1.8 - R() * 6, big ? 'tree' : 'bush', 2.1); }
     else if (r < 0.68) { const y = SOUTH + 1.2 + R() * 7; tryPlace(-7 + R() * 28, y, y > SOUTH + 5 && big ? 'tree' : 'bush', 2.0); }
     else tryPlace(31.4 + R() * 6, -8 + R() * 78, big ? 'tree' : 'bush', 2.2);
+  }
+  for (let i = 0; i < 130; i++) {   // around the orchard
+    const r = R(), big = R() < 0.6 ? 'tree' : 'bush';
+    if (r < 0.38) tryPlace(-1.8 - R() * 6, 69 + R() * 34, big, 2.1, orchardOpen);
+    else if (r < 0.62) tryPlace(-7 + R() * 28, ORCHARD_END + 1.4 + R() * 7, big, 2.1, orchardOpen);
+    else tryPlace(31.4 + R() * 6, 70 + R() * 34, big, 2.2, orchardOpen);
+  }
+  for (let i = 0; i < 260; i++) {
+    const x = -8 + R() * 29.6, y = 70 + R() * 33; if (x > 16.4 && x < 18.4) continue;
+    if (x > 6.8 && x < 14.4 && y > 79.4 && y < 93) continue;
+    const k = R(); tufts.push({ px: PX(x, y), py: PY(x, y), s: k < 0.66 ? SPR.tuft : SPR['fl' + Math.floor(R() * 3)] });
   }
   for (let i = 0; i < 560; i++) {
     const x = -8 + R() * 30, y = -8 + R() * 78;
@@ -1589,33 +1979,37 @@ function padDecal(p) {
   g.lineWidth = 4.5; g.strokeStyle = 'rgba(10,50,20,.6)'; g.lineJoin = 'round'; g.strokeText(txt, x0 + bw + gap, 1); g.fillStyle = '#fff'; g.fillText(txt, x0 + bw + gap, 1);
   g.restore();
 }
+const ROAD = 130;   // length of the road beside the farm
 function drawGround() {
   const g = ctx; g.save(); g.transform(HW, HH, -HW, HH, 0, 0);
   // lawn of the farm
-  g.fillStyle = '#90d25a'; RF(g, -0.25, -0.25, 22.5, SOUTH + 0.5, 0.4);
+  g.fillStyle = '#90d25a'; RF(g, -0.25, -0.25, 22.5, farmEnd() + 0.5, 0.4);
   g.fillStyle = 'rgba(255,255,255,.05)';
-  for (let x = 0; x < 22; x += 2) for (let y = 0; y < 60; y += 2) if (((x + y) >> 1) & 1) g.fillRect(x, y, 2, 2);
+  for (let x = 0; x < 22; x += 2) for (let y = 0; y < farmEnd() - 1.2; y += 2) if (((x + y) >> 1) & 1) g.fillRect(x, y, 2, 2);
   // paths
-  g.fillStyle = '#e8d2a0'; RF(g, 16.6, 0.8, 1.6, 59.9, 0.7); RF(g, 13.5, 13.3, 3.6, 1.4, 0.5);
+  g.fillStyle = '#e8d2a0'; RF(g, 16.6, 0.8, 1.6, farmEnd() - 1.3, 0.7); RF(g, 13.5, 13.3, 3.6, 1.4, 0.5);
   for (const st of standList) if (U.has(st.id)) RF(g, 17.7, st.c - 0.7, 3.7, 1.4, 0.5);
   if (U.has('coop')) { RF(g, 14.2, 2.7, 2.9, 1.4, 0.5); RF(g, 14.2, 5.3, 2.9, 1.4, 0.5); }
   if (U.has('bakery')) { RF(g, 14.2, 21.5, 2.9, 1.4, 0.5); RF(g, 14.2, 24.1, 2.9, 1.4, 0.5); }
   if (U.has('cows')) { RF(g, 14.2, 2.7 + DY, 2.9, 1.4, 0.5); RF(g, 14.2, 5.3 + DY, 2.9, 1.4, 0.5); }
   for (const b of procs) if (U.has(b.id)) { RF(g, 14.2, b.y0 + 0.5, 2.9, 1.4, 0.5); RF(g, 14.2, b.y0 + 3.1, 2.9, 1.4, 0.5); }
   if (U.has('fieldC')) { RF(g, 13.5, 41.3, 3.6, 1.4, 0.5); }
+  for (const h of hives) if (U.has(h.id)) RF(g, 14.2, h.y - 0.7, 2.9, 1.4, 0.5);
+  for (const t of trees) { g.fillStyle = 'rgba(70,110,30,.2)'; E(g, t.x, t.y, 1.5, 1.5); }
+  g.fillStyle = '#e8d2a0';
   fieldDecal(FA); if (U.has('fieldB')) fieldDecal(FB); if (U.has('fieldC')) fieldDecal(FC);
   if (U.has('cows')) { g.fillStyle = '#a9dc6c'; RF(g, 7, 2 + DY, 6, 5.5, 0.3); g.fillStyle = 'rgba(60,120,30,.14)'; for (let i = 0; i < 5; i++) g.fillRect(7.3 + i * 1.2, 2.3 + DY, 0.5, 4.9); }
   for (const b of procs) if (U.has(b.id)) { g.fillStyle = '#d9cdb6'; RF(g, 7.1, b.y0 - 0.4, 7.3, 5.8, 0.4); }
-  if (U.has('season')) { const p = PADBY.season; g.fillStyle = S.spot ? 'rgba(255,213,74,.75)' : 'rgba(255,213,74,.45)'; RF(g, p.x - 0.9, p.y - 0.9, 1.8, 1.8, 0.35); g.strokeStyle = '#fff3b0'; g.lineWidth = 0.09; RR(g, p.x - 0.9, p.y - 0.9, 1.8, 1.8, 0.35); g.stroke(); }
+  if (U.has('bee')) { const p = PADBY.bee; g.fillStyle = S.spot ? 'rgba(255,213,74,.75)' : 'rgba(255,213,74,.45)'; RF(g, p.x - 0.9, p.y - 0.9, 1.8, 1.8, 0.35); g.strokeStyle = '#fff3b0'; g.lineWidth = 0.09; RR(g, p.x - 0.9, p.y - 0.9, 1.8, 1.8, 0.35); g.stroke(); }
   if (U.has('coop')) { g.fillStyle = '#e6cf86'; RF(g, 7, 2, 6, 5.5, 0.3); g.fillStyle = 'rgba(150,110,30,.16)'; for (let i = 0; i < 5; i++) g.fillRect(7.3 + i * 1.2, 2.3, 0.5, 4.9); }
   if (U.has('bakery')) { g.fillStyle = '#d9cdb6'; RF(g, 7.1, 20.6, 7.3, 5.8, 0.4); }
   // road
-  g.fillStyle = '#ddd6c6'; g.fillRect(22.3, -14, 2.4, 94);
-  g.strokeStyle = 'rgba(0,0,0,.07)'; g.lineWidth = 0.05; g.beginPath(); for (let y = -14; y < 80; y += 1.2) { g.moveTo(22.3, y); g.lineTo(24.7, y); } g.stroke();
-  g.fillStyle = '#b9b1a0'; g.fillRect(24.7, -14, 0.22, 94);
-  g.fillStyle = '#737986'; g.fillRect(24.92, -14, 4.9, 94);
-  g.fillStyle = 'rgba(255,255,255,.75)'; for (let y = -14; y < 80; y += 2.6) g.fillRect(27.3, y, 0.13, 1.3);
-  g.fillStyle = '#b9b1a0'; g.fillRect(29.82, -14, 0.22, 94);
+  g.fillStyle = '#ddd6c6'; g.fillRect(22.3, -14, 2.4, ROAD);
+  g.strokeStyle = 'rgba(0,0,0,.07)'; g.lineWidth = 0.05; g.beginPath(); for (let y = -14; y < ROAD - 14; y += 1.2) { g.moveTo(22.3, y); g.lineTo(24.7, y); } g.stroke();
+  g.fillStyle = '#b9b1a0'; g.fillRect(24.7, -14, 0.22, ROAD);
+  g.fillStyle = '#737986'; g.fillRect(24.92, -14, 4.9, ROAD);
+  g.fillStyle = 'rgba(255,255,255,.75)'; for (let y = -14; y < ROAD - 14; y += 2.6) g.fillRect(27.3, y, 0.13, 1.3);
+  g.fillStyle = '#b9b1a0'; g.fillRect(29.82, -14, 0.22, ROAD);
   // footprints of things that can be built
   for (const p of PADS) if (padVisible(p) && p.ghost) {
     g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 0.08; g.setLineDash([0.5, 0.4]); RR(g, p.ghost[0], p.ghost[1], p.ghost[2], p.ghost[3], 0.4); g.stroke(); g.setLineDash([]);
@@ -1643,6 +2037,7 @@ function drawBubbles() {
     const px = PX(c.x, c.y), py = PY(c.x, c.y, 2.05);
     g.fillStyle = 'rgba(0,0,0,.18)'; RF(g, px - 20, py - 11, 40, 24, 9);
     g.fillStyle = '#fff'; RF(g, px - 20, py - 13, 40, 24, 9); TRI(g, px - 5, py + 10, px + 5, py + 10, px, py + 16);
+    if (c.held) { spr(SPR.cash, px, py + 1, 0.95); continue; }   // this one waits for room on the cash pile
     spr(SPR['i_' + c.st.type], px - 8, py - 1, 0.62);
     g.fillStyle = '#3a2a1e'; g.font = '800 14px ' + FONT; g.fillText(String(c.want - c.got), px + 9, py);
   }
@@ -1714,6 +2109,16 @@ function drawCounters() {
   }
   g.textAlign = 'center';
 }
+// an orange mark over a cash pile that holds no more, so its stand has stopped selling
+function drawCashFull() {
+  const g = ctx; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 12px ' + FONT;
+  for (const st of standList) {
+    if (!U.has(st.id) || !cashFull(st)) continue;
+    const px = PX(st.cashX, st.cashY), py = PY(st.cashX, st.cashY, 1.75) + Math.sin(time * 4) * 2;
+    g.fillStyle = 'rgba(200,110,10,.92)'; RF(g, px - 23, py - 9.5, 46, 19, 9.5);
+    g.fillStyle = '#fff'; g.fillText('FULL', px, py + 0.5);
+  }
+}
 // a boost waiting on the lane: a bobbing bubble with a ring that runs down until it disappears
 function drawBoostPick() {
   const k = boost.pick; if (!k) return;
@@ -1763,14 +2168,16 @@ function render() {
   const L = vx0 - 170, R = vx1 + 170, T = vy0 - 40, B = vy1 + 190;
   for (const p of plants) if (p.px > vx0 - 30 && p.px < vx1 + 30 && p.py > vy0 - 5 && p.py < vy1 + 80) list.push(p);
   for (const s of statics) { if (s.on && !s.on()) continue; if (s.px > L && s.px < R && s.py > T && s.py < B) list.push(s); }
-  list.push(pl);
+  for (const t of trees) if (t.px > vx0 - 60 && t.px < vx1 + 60 && t.py > vy0 - 12 && t.py < vy1 + 120) list.push(t);
+  for (const l of loose) if (l.px > vx0 - 12 && l.px < vx1 + 12 && l.py > vy0 - 5 && l.py < vy1 + 90) list.push(l);
+  list.push(pl); if (U.has('horse') && !pl.ride) list.push(horse);
   for (const h of helpers) list.push(h);
   for (const c of customers) { const px = PX(c.x, c.y), py = PY(c.x, c.y); if (px > vx0 - 30 && px < vx1 + 30 && py > vy0 - 10 && py < vy1 + 70) list.push(c); }
   if (U.has('coop')) for (const c of coop.chickens) list.push(c);
   if (U.has('cows')) for (const c of pasture.cows) list.push(c);
   list.sort((a, b) => a.d - b.d);
   for (let i = 0; i < list.length; i++) list[i].draw();
-  drawFx(); drawCounters(); drawBoostPick(); drawBubbles();
+  drawBees(); drawFx(); drawCounters(); drawCashFull(); drawBoostPick(); drawBubbles();
   // joystick, in screen space
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (joy.active) {
@@ -1802,11 +2209,13 @@ $('snd').addEventListener('click', () => { muted = !muted; $('snd').classList.to
 let wiped = false;
 function reset() { wiped = true; try { localStorage.removeItem(KEY); } catch (e) { /* nothing saved */ } location.reload(); }
 $('rst').addEventListener('click', () => { if (confirm('Start over? All progress will be erased.')) reset(); });
+$('horseBtn').querySelector('canvas').getContext('2d').drawImage(SPR.i_horse.c, 0, 0);
+$('horseBtn').addEventListener('click', () => { begin(); toggleRide(); });
 $('cont').addEventListener('click', () => { $('win').hidden = true; });
 $('next').addEventListener('click', newSeason);
 if (S.feathers > 0) { $('fea').hidden = false; $('feaTxt').textContent = S.feathers + ' · prices +' + S.feathers * 25 + '%'; }
 // handle for testing from the console: __farm.sim(2) advances the game by two seconds
-window.__farm = { gateLeft, gateParts, S, U, pl, PADS, stands, standList, coop, bakery, pasture, dairy, pastry, plants, helpers, customers, zones, joy, reset, padVisible, padTeased, room, unlock, newSeason,
+window.__farm = { horse, toggleRide, trees, loose, bees, hives, farmEnd, isFloorPad: p => !ROOM_PAD_IDS.has(p.id), cashCap, cashFull, gateLeft, gateParts, S, U, pl, PADS, stands, standList, coop, bakery, pasture, dairy, pastry, press, pies, plants, helpers, customers, zones, joy, reset, padVisible, padTeased, room, unlock, newSeason,
   boost, seasonCost, xpFor, levelOf, legacyXp, unlockNeeds, get income() { return incomeRate; }, get lockedOn() { return lockedOn; },
   upgradeRoom: { cardState: id => roomCardState(ROOM_CARDS.find(c => c.id === id)), buy: buyRoomCard, show: openUpgradeMenu, hide: closeUpgradeMenu, get open() { return roomMenuOpen; } },
   sim(sec) { for (let i = 0, n = Math.round(sec * 60); i < n; i++) update(1 / 60); render(); },

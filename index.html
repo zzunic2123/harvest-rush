@@ -45,6 +45,11 @@ body{position:fixed;inset:0;font-family:ui-rounded,"SF Pro Rounded","Arial Round
 #boost[hidden]{display:none}
 #shopBtn{position:fixed;z-index:4;left:calc(env(safe-area-inset-left) + 12px);bottom:calc(env(safe-area-inset-bottom) + 14px);width:62px;height:62px;border-radius:19px;border:3px solid #8a6139;background:#fff9e8;box-shadow:0 5px 0 rgba(38,40,18,.35);display:grid;place-items:center;padding:0;cursor:pointer;touch-action:manipulation;animation:pop .35s ease-out}
 #shopBtn[hidden]{display:none}
+#horseBtn{position:fixed;z-index:4;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 14px);width:62px;height:62px;border-radius:19px;border:3px solid #8a6139;background:#fff9e8;box-shadow:0 5px 0 rgba(38,40,18,.35);display:grid;place-items:center;padding:0;cursor:pointer;touch-action:manipulation}
+#horseBtn[hidden]{display:none}
+#horseBtn.on{background:#bfeaff;border-color:#2b8fc0}
+#horseBtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(38,40,18,.35)}
+#horseBtn canvas{width:44px;height:44px}
 #shopBtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(38,40,18,.35)}
 #shopBtn svg{width:38px;height:38px}
 #shopDot{position:absolute;right:-6px;top:-6px;width:19px;height:19px;border-radius:50%;background:#2bc8ff;border:3px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
@@ -98,6 +103,7 @@ body{position:fixed;inset:0;font-family:ui-rounded,"SF Pro Rounded","Arial Round
   <div class="pill" id="boost" hidden><span id="boostTxt"></span></div>
 </div>
 <button id="shopBtn" type="button" aria-label="Upgrade shop" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7.5" y="16" width="25" height="18" rx="2.5" fill="#f4e3bf" stroke="#8a6139" stroke-width="2.4"/><rect x="15" y="22" width="10" height="12" fill="#c39152" stroke="#8a6139" stroke-width="2"/><path d="M5 7h30l3 9H2z" fill="#dd8d53" stroke="#8a6139" stroke-width="2.4" stroke-linejoin="round"/><path d="M13 7.6l-1.8 7.6M20 7.6v7.6M27 7.6l1.8 7.6" stroke="#fff1cb" stroke-width="3.6"/><path d="M2 16q4.5 4 9 0q4.5 4 9 0q4.5 4 9 0q4.5 4 9 0" fill="none" stroke="#8a6139" stroke-width="2.4" stroke-linejoin="round"/></svg><i id="shopDot" hidden></i></button>
+<button id="horseBtn" type="button" aria-label="Ride the horse" hidden><canvas width="90" height="90"></canvas></button>
 <div id="toast" hidden><b id="toastT"></b><span id="toastP"></span></div>
 <div id="btns">
   <button id="snd" aria-label="Sound">
@@ -117,6 +123,6 @@ body{position:fixed;inset:0;font-family:ui-rounded,"SF Pro Rounded","Arial Round
   </div>
 </div></div>
 <div id="win" hidden><div class="card"><h1 id="winT">Season complete!</h1><p id="winP"></p><button id="next" class="alt">New season</button><button id="cont">Keep playing</button></div></div>
-<script src="game.js?v=be392049"></script>
+<script src="game.js?v=aeadbdae"></script>
 </body>
 </html>
