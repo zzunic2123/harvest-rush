@@ -88,6 +88,17 @@ function appleTreeArt(g, v) {
   if (v === 2) for (const [x, y] of spots.slice(0, 7)) { g.fillStyle = '#b9dd5a'; E(g, x, y, 3.4, 3.3); g.fillStyle = 'rgba(255,255,255,.5)'; E(g, x - 1, y - 1.1, 1, 1); }
   if (v === 3) for (const [x, y] of spots.slice(0, 8)) { g.fillStyle = '#a92a22'; E(g, x, y + 0.6, 5.2, 5); g.fillStyle = '#e2453a'; E(g, x - 0.3, y, 4.7, 4.5); g.fillStyle = 'rgba(255,255,255,.65)'; E(g, x - 1.7, y - 1.6, 1.2, 1.4); }
 }
+// a fish on its side, head to the right; smoked ones are brown with darker bars
+function fishArt(g, back, side, belly, fin, bars) {
+  g.fillStyle = fin; g.beginPath(); g.moveTo(-7, -6.2); g.lineTo(-14.2, -11.6); g.quadraticCurveTo(-11.8, -6.2, -14.2, -1); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(-3, -10); g.quadraticCurveTo(0, -14.6, 5, -10.4); g.closePath(); g.fill();
+  g.fillStyle = side; g.beginPath(); g.moveTo(-9, -6.2); g.quadraticCurveTo(-1, -13.4, 8, -10); g.quadraticCurveTo(13, -8.2, 13.4, -5.8); g.quadraticCurveTo(11.6, -2.2, 6, -1); g.quadraticCurveTo(-2, 0.4, -9, -6.2); g.closePath(); g.fill();
+  g.save(); g.clip(); g.fillStyle = belly; E(g, 2, 0.6, 12, 4.4); g.fillStyle = back; E(g, 1, -12.4, 13, 4.2);
+  if (bars) { g.strokeStyle = bars; g.lineWidth = 1.7; for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(i * 4.4 - 1.4, -12); g.lineTo(i * 4.4 + 1, 0); g.stroke(); } }
+  g.restore();
+  g.fillStyle = fin; g.beginPath(); g.moveTo(1.4, -5.4); g.lineTo(-2.6, -2.2); g.lineTo(2.6, -2.6); g.closePath(); g.fill();
+  g.fillStyle = '#ffffff'; E(g, 8.7, -7.2, 1.9, 1.9); g.fillStyle = '#1d2a33'; E(g, 9.1, -7.1, 1.05, 1.15);
+}
 function buildSprites() {
   SPR.corn = mk(30, 16, 15, 14, g => {
     g.fillStyle = '#4c9a2a'; g.beginPath(); g.moveTo(-14, -6); g.quadraticCurveTo(-9, -14, -1, -12); g.lineTo(-1, -1.5); g.quadraticCurveTo(-9, 0.5, -14, -6); g.fill();
@@ -203,6 +214,21 @@ function buildSprites() {
     for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i * 5 - 5, -14); g.lineTo(i * 5 + 5, -3); g.moveTo(i * 5 + 5, -14); g.lineTo(i * 5 - 5, -3); g.stroke(); }
     g.restore(); g.strokeStyle = '#e3a648'; g.lineWidth = 1.8; g.beginPath(); g.ellipse(0, -8.4, 12.2, 4.8, 0, 0, 6.2832); g.stroke();
   });
+  SPR.fish = mk(32, 18, 16, 16, g => fishArt(g, '#2f86b0', '#5cb8dc', '#e6f7fc', '#2f86b0'));
+  SPR.smoked = mk(32, 18, 16, 16, g => fishArt(g, '#8a4a1c', '#c27a35', '#e8b46a', '#8a4a1c', 'rgba(80,38,10,.6)'));
+  SPR.sandwich = mk(34, 20, 17, 18, g => {
+    g.fillStyle = '#b06c27'; RF(g, -14, -6, 28, 6, 3); g.fillStyle = '#e2a653'; RF(g, -14, -7, 28, 4.6, 2.3);
+    g.fillStyle = '#6dbb3b'; for (let i = 0; i < 7; i++) E(g, -12 + i * 4, -7.4, 2.9, 2);
+    g.fillStyle = '#c27a35'; RF(g, -12.5, -10.6, 25, 3.6, 1.8); g.fillStyle = '#e8b46a'; RF(g, -10, -10.3, 20, 1.2, 0.6);
+    g.fillStyle = '#e2453a'; E(g, -7, -10.6, 3, 1.4); E(g, 5, -10.6, 3, 1.4);
+    g.fillStyle = '#c4802f'; RF(g, -14, -17.4, 28, 7.2, 4.6); g.fillStyle = '#e9ad5c'; RF(g, -13.4, -17.6, 26.8, 5.6, 3.8);
+    g.strokeStyle = '#fae3b5'; g.lineWidth = 1.6; for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(i * 7 - 1.4, -16.4); g.lineTo(i * 7 + 1.4, -13.2); g.stroke(); }
+  });
+  SPR.reed = mk(34, 50, 17, 46, g => {
+    g.lineCap = 'round';
+    [[-9, -26, '#4f9d3a'], [-5, -35, '#62ad45'], [0, -30, '#4f9d3a'], [5, -38, '#62ad45'], [10, -24, '#4f9d3a']].forEach(([x, y, c]) => { g.strokeStyle = c; g.lineWidth = 2.6; g.beginPath(); g.moveTo(x * 0.35, 0); g.quadraticCurveTo(x * 0.5, y * 0.6, x, y); g.stroke(); });
+    [[-5, -35], [5, -38]].forEach(([x, y]) => { g.fillStyle = '#7a4a22'; RF(g, x - 2.2, y - 5, 4.4, 11, 2.2); g.fillStyle = '#9a6634'; RF(g, x - 1.6, y - 4.4, 1.6, 9, 0.8); });
+  });
   // an apple tree: bare after the harvest, in blossom, with green fruit, with ripe apples
   for (let v = 0; v < 4; v++) SPR['apple' + v] = mk(86, 116, 43, 108, g => appleTreeArt(g, v));
   SPR.bee = mk(16, 14, 8, 7, g => {
@@ -230,7 +256,12 @@ function buildSprites() {
     g.fillStyle = '#2e2219'; E(g, -2, 3.5, 1.3, 1.8); E(g, 4, 3.5, 1.3, 1.8);
     g.strokeStyle = '#8a4a34'; g.lineWidth = 1.3; g.beginPath(); g.arc(1, 6, 3, 0.3, 2.84); g.stroke();
   });
-  SPR.i_worker = face('#2f9d62'); SPR.i_carrier = face('#7a5bd1'); SPR.i_picker = face('#d2523a');
+  SPR.i_worker = face('#2f9d62'); SPR.i_carrier = face('#7a5bd1'); SPR.i_picker = face('#d2523a'); SPR.i_runner = face('#fffaf0');
+  SPR.i_cashier = icon(g => { g.drawImage(face('#2f8f3d').c, -15, -15, 30, 30); g.fillStyle = '#2a8338'; RF(g, 1, 5.4, 13, 8.6, 2); g.fillStyle = '#7fdc6c'; RF(g, 2, 6.2, 11, 7, 1.4); g.fillStyle = '#effce8'; E(g, 7.5, 9.7, 2, 2); });
+  SPR.i_fisher = icon(g => {
+    g.fillStyle = '#f6cfa5'; E(g, -1, 3.4, 8.4, 8.8); g.fillStyle = '#d6ae4e'; E(g, -1, -1.6, 13, 4.4); g.fillStyle = '#f1d17a'; g.beginPath(); g.ellipse(-1, -2.4, 7.8, 8, 0, Math.PI, 0); g.fill(); g.fillStyle = '#2b7fa8'; g.fillRect(-8.8, -4.8, 15.6, 2.4);
+    g.fillStyle = '#2e2219'; E(g, -3, 4.4, 1.2, 1.7); E(g, 3, 4.4, 1.2, 1.7); g.strokeStyle = '#8a4a34'; g.lineWidth = 1.3; g.beginPath(); g.arc(0, 7, 2.8, 0.3, 2.84); g.stroke();
+  });
   SPR.i_boots = icon(g => {
     g.fillStyle = '#c2523a'; RF(g, -6, -11, 9, 17, 3); RF(g, -6, 1, 16, 8, 4);
     g.fillStyle = '#8a3324'; RF(g, -7, 7, 18, 3.5, 1.7);
@@ -265,6 +296,23 @@ function buildSprites() {
   });
   SPR.i_juice = icon(g => { g.drawImage(SPR.juice.c, -8.4, -13.4, 17, 26.6); });
   SPR.i_pie = icon(g => { g.drawImage(SPR.pie.c, -14.5, -9, 29, 17.4); });
+  SPR.i_fish = icon(g => { g.drawImage(SPR.fish.c, -14.4, -8, 29, 16.3); });
+  SPR.i_smoked = icon(g => { g.drawImage(SPR.smoked.c, -14.4, -8, 29, 16.3); });
+  SPR.i_sandwich = icon(g => { g.drawImage(SPR.sandwich.c, -14, -9, 28, 16.5); });
+  SPR.i_pier = icon(g => {
+    g.fillStyle = '#5cc0e6'; E(g, 0, 5, 13.4, 8); g.fillStyle = '#8fd9f2'; E(g, -4, 3, 5, 1.6); E(g, 7, 9, 3.6, 1.1);
+    g.fillStyle = '#7a4f2a'; g.fillRect(-9, -1, 3, 9); g.fillRect(5, -1, 3, 9);
+    g.fillStyle = '#c9965a'; g.beginPath(); g.moveTo(-12, -3); g.lineTo(7, -8.4); g.lineTo(12.5, -3.4); g.lineTo(-6.4, 2.6); g.closePath(); g.fill();
+    g.strokeStyle = '#8a5a2c'; g.lineWidth = 1.2; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(-7.4 + i * 4.6, -4.2 - i * 1.3); g.lineTo(-2 + i * 4.6, 1.2 - i * 1.4); g.stroke(); }
+  });
+  SPR.i_goldfish = icon(g => {
+    g.fillStyle = '#e08a10'; g.beginPath(); g.moveTo(-3, 0); g.quadraticCurveTo(-10, -11, -14.4, -8); g.quadraticCurveTo(-11, -2, -13, 1); g.quadraticCurveTo(-15, 6, -13, 10); g.quadraticCurveTo(-7, 9, -3, 2); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(-2, -5); g.quadraticCurveTo(1, -13.4, 8, -9.6); g.lineTo(7, -5); g.closePath(); g.fill();
+    g.fillStyle = '#c98a00'; E(g, 3.4, 1.2, 10, 7.4); g.fillStyle = '#ffd54a'; E(g, 3.4, 0.4, 9.6, 6.8); g.fillStyle = '#fff3b0'; E(g, 2, -2.8, 5, 1.8, -0.15);
+    g.strokeStyle = 'rgba(190,120,0,.55)'; g.lineWidth = 1.1; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(-3.4 + i * 3.6, 1.6, 2.6, -1.2, 1.2); g.stroke(); }
+    g.fillStyle = '#e08a10'; g.beginPath(); g.moveTo(3, 3); g.lineTo(-1.4, 8.6); g.lineTo(5.4, 6); g.closePath(); g.fill();
+    g.fillStyle = '#ffffff'; E(g, 9.3, -1, 2, 2.1); g.fillStyle = '#2e2219'; E(g, 9.8, -0.9, 1.15, 1.3);
+  });
   SPR.i_tree = icon(g => { g.drawImage(SPR.apple3.c, -10.8, -15, 86 * 0.25, 116 * 0.25); });
   SPR.i_hive = icon(g => {
     g.fillStyle = '#c98a1c'; RF(g, -10.5, 4, 21, 6.5, 3); g.fillStyle = '#e9b03a'; RF(g, -9.5, -1.4, 19, 6.4, 3); RF(g, -7.6, -6.8, 15.2, 6.4, 3); RF(g, -4.6, -11.6, 9.2, 6, 3);
@@ -334,6 +382,7 @@ const sfx = {
   shake() { noise(0.28, 900, 0.22); tone(150, 0.16, 'sine', 0.2, 0.6); },
   thud() { if (can('thud', 45)) tone(210, 0.07, 'sine', 0.12, 0.6); },
   honey() { if (can('honey', 160)) tone(540, 0.09, 'sine', 0.045, 1.4); },
+  splash() { if (can('splash', 60)) { noise(0.13, 1500 + Math.random() * 700, 0.13); tone(300, 0.09, 'sine', 0.06, 2.1); } },
   hoof() { if (can('hoof', 105)) noise(0.05, 520 + Math.random() * 160, 0.13); },
   neigh() { tone(880, 0.16, 'triangle', 0.07, 1.25); tone(1080, 0.34, 'triangle', 0.08, 0.5, 0.14); },
   drop() { if (can('drop', 45)) tone(330, 0.08, 'sine', 0.13, 0.6); },
@@ -347,13 +396,13 @@ const sfx = {
 
 // ---------- world ----------
 const U = new Set(['cornStand']);                 // unlocked things
-const S = { money: 0, shown: 0, cap: 10, speed: 5.0, helperSpeedLevel: 0, helperCapLevel: 0, won: false, confT: 0, feathers: 0, spot: false, xp: 0, level: 1 };
+const S = { money: 0, shown: 0, cap: 10, speed: 5.0, helperSpeedLevel: 0, helperCapLevel: 0, won: false, confT: 0, feathers: 0, wishes: [0, 0, 0], spot: false, xp: 0, level: 1 };
 const mult = () => 1 + 0.25 * S.feathers;         // every golden feather from a finished season raises prices
 const FA = { x0: 7, x1: 13, y0: 10, y1: 18 }, FB = { x0: 1, x1: 5, y0: 10, y1: 18 }, FC = { x0: 7, x1: 13, y0: 39, y1: 45 };
 const STAT = { x: 19.7, y: 27.9 };                // the golden egg stands beside the lane
 // upgrades bought in the shop instead of on a pad; the pads keep their position only to tell north from south
 const ROOM_PAD_IDS = new Set(['basket', 'basket2', 'basket3', 'boots', 'helper1', 'helper2', 'helper3', 'helper4', 'mowersN', 'mowersS', 'carriersN', 'carriersS',
-  'cornCap', 'eggCap', 'breadCap', 'milkCap', 'cheeseCap', 'cakeCap', 'appleCap', 'honeyCap', 'juiceCap', 'pieCap', 'pickers', 'carriersO', 'horse']);
+  'cornCap', 'eggCap', 'breadCap', 'milkCap', 'cheeseCap', 'cakeCap', 'appleCap', 'honeyCap', 'juiceCap', 'pieCap', 'pickers', 'carriersO', 'horse', 'fishers', 'cashier', 'carriersP', 'breadRun', 'fishCap', 'smokedCap', 'sandwichCap']);
 // prices: the costs written in PADS are the base. From the bread stand on the farm costs more, its buildings
 // much more, so they take saving up for; and those prices grow with every golden feather, a little slower
 // than the goods do, so a new season starts quickly while the late farm keeps its weight
@@ -363,17 +412,18 @@ const SOUTH_BUILD_K = 3.5, SOUTH_UP_K = 1.5, FEATHER_COST = 0.2;
 const HELPER_SPEED_BASE = [700, 1600, 3200], HELPER_CAP_BASE = [800, 1800, 3400];
 const HELPER_SPEED_COSTS = HELPER_SPEED_BASE.slice(), HELPER_CAP_COSTS = HELPER_CAP_BASE.slice();
 const NORTH_HELPER_LEVELS = 2;   // of the helper speed and basket levels, how many are sold before the golden egg
-const helperSpeed = () => (3.7 + S.helperSpeedLevel * 0.5) * (boostOn('helpers') ? 1.6 : 1);
+const helperSpeed = () => (3.7 + (S.helperSpeedLevel + S.wishes[1]) * 0.5) * (boostOn('helpers') ? 1.6 : 1);
 const helperCap = () => 8 + S.helperCapLevel * 2;
-const NORTH_END_Y = 29.2, SOUTH = 61.2, ORCHARD_END = 95, DY = 29.5; // where the three parts of the farm end, cow pasture offset
+const NORTH_END_Y = 29.2, SOUTH = 61.2, ORCHARD_END = 95, POND_END = 127, DY = 29.5; // where the four parts of the farm end, cow pasture offset
 // the farm has three parts from top to bottom: the north, the south behind the golden egg, the orchard behind the golden feather
-const partOf = p => p.y < NORTH_END_Y ? 0 : p.y < SOUTH ? 1 : 2;
+const partOf = p => p.y < NORTH_END_Y ? 0 : p.y < SOUTH ? 1 : p.y < ORCHARD_END ? 2 : 3;
 const orchardOpen = () => U.has('season');
-const openPart = () => orchardOpen() ? 2 : U.has('statue') ? 1 : 0;
-const farmEnd = () => orchardOpen() ? ORCHARD_END : SOUTH;
-const GATE_PART = { statue: 0, season: 1, bee: 2 };   // the prize at the end of each part
+const pondOpen = () => U.has('bee');
+const openPart = () => pondOpen() ? 3 : orchardOpen() ? 2 : U.has('statue') ? 1 : 0;
+const farmEnd = () => pondOpen() ? POND_END : orchardOpen() ? ORCHARD_END : SOUTH;
+const GATE_PART = { statue: 0, season: 1, bee: 2, goldfish: 3 };   // the prize at the end of each part
 const LANE = 17.4, REGROW = 6, GROW = 0.8;
-const IH = { corn: 0.2, egg: 0.27, bread: 0.25, milk: 0.3, cheese: 0.2, cake: 0.27, apple: 0.36, honey: 0.46, juice: 0.52, pie: 0.24 };  // height of one item in a carried tower
+const IH = { corn: 0.2, egg: 0.27, bread: 0.25, milk: 0.3, cheese: 0.2, cake: 0.27, apple: 0.36, honey: 0.46, juice: 0.52, pie: 0.24, fish: 0.23, smoked: 0.22, sandwich: 0.28 };  // height of one item in a carried tower
 const mkStore = cap => ({ n: 0, pend: 0, cap });
 const room = s => s.cap - s.n - s.pend;
 
@@ -397,20 +447,25 @@ const stands = {
   honey: mkStand('honeyStand', 'honey', 120, 74, '#b5691f', '#8e4e14', '#fff1d4', 1, 3),
   juice: mkStand('juiceStand', 'juice', 180, 82.5, '#ef8f2f', '#c46e18', '#fff0dc', 1, 3),
   pie: mkStand('pieStand', 'pie', 480, 89.5, '#c8503a', '#9d3826', '#fdeee0', 1, 2),
+  fish: mkStand('fishStand', 'fish', 120, 100, '#3aa0c9', '#2a7a9c', '#eaf8fd', 2, 4),
+  smoked: mkStand('smokedStand', 'smoked', 420, 114.5, '#a8703c', '#7f5129', '#fbeedb', 1, 3),
+  sandwich: mkStand('sandwichStand', 'sandwich', 1000, 121.5, '#2f9aa3', '#1f6f78', '#e9fafa', 1, 2),
 };
-const standList = [stands.corn, stands.egg, stands.bread, stands.milk, stands.cheese, stands.cake, stands.apple, stands.honey, stands.juice, stands.pie];
+const standList = [stands.corn, stands.egg, stands.bread, stands.milk, stands.cheese, stands.cake, stands.apple, stands.honey, stands.juice, stands.pie, stands.fish, stands.smoked, stands.sandwich];
 const coop = { trough: mkStore(12), tray: mkStore(12), timer: 0, chickens: [], born: -9 };
 const bakery = { corn: mkStore(12), egg: mkStore(8), out: mkStore(9), timer: 0, dur: 2.6, baking: false, smoke: 0, born: -9 };
 let statueBorn = -9;
 const pasture = { trough: mkStore(16), tank: mkStore(12), timer: 0, cows: [], born: -9 };
-// a workshop turns the goods in its crate into one product: the dairy makes cheese, the pastry shop cake, the press juice, the pie bakery pie
+// a workshop turns the goods in its crate into one product: the dairy makes cheese, the pastry shop cake, the press juice, the pie bakery pie,
+// the smokehouse smoked fish, the sandwich shop sandwiches
 function mkProc(id, y0, need, outType, dur) {
   const ins = {}; for (const t in need) ins[t] = mkStore(Math.max(6, need[t] * 5));
   return { id, y0, need, ins, out: mkStore(8), outType, dur, timer: 0, busy: false, smoke: 0, born: -9, inA: [13.7, y0 + 1.2, 0.7], outA: [13.7, y0 + 3.8, 0.8] };
 }
 const dairy = mkProc('dairy', 47, { milk: 2 }, 'cheese', 3.0), pastry = mkProc('pastry', 54, { bread: 1, egg: 1, milk: 1 }, 'cake', 4.0);
 const press = mkProc('press', 80, { apple: 2 }, 'juice', 3.0), pies = mkProc('pies', 87, { apple: 2, honey: 1, milk: 1 }, 'pie', 4.0);
-const procs = [dairy, pastry, press, pies];
+const smokery = mkProc('smokery', 112, { fish: 2 }, 'smoked', 3.0), deli = mkProc('deli', 119, { smoked: 1, bread: 1 }, 'sandwich', 4.0);
+const procs = [dairy, pastry, press, pies, smokery, deli];
 // ---------- orchard ----------
 // walking into a tree shakes five apples down; the picked tree then blossoms, and bees carry its nectar to their
 // hive as honey, so the more is picked, the more honey there is
@@ -421,6 +476,13 @@ const mkHive = (id, y) => ({ id, x: 12.4, y, store: mkStore(12), born: -9 });
 const hives = [mkHive('hive', 68.6), mkHive('hive2', 76.4)];
 const trees = [], loose = [], bees = [];
 let beeBorn = -9;
+// ---------- pond ----------
+// from a pier the fish around it jump into the basket of whoever stands there; each pier has its own school,
+// which fills up again one fish at a time
+const SHORE = 11.8, PIER_END = 4, PIER_W = 1, WATER_Y0 = 97.2, WATER_Y1 = 110.4, SCHOOL = 12, FISH_T = 1.5, REACH = 3.3;
+const piers = [{ id: 'pier', y: 100.2, fish: [], t: 0, born: -9 }, { id: 'pier2', y: 106.4, fish: [], t: 0, born: -9 }];
+const ripples = [];
+let goldfishBorn = -9;
 
 const zones = [
   { x: 20, y: 14, kind: 'drop', on: () => true, acc: { corn: stands.corn.store }, anchor: [21.7, 14, 1.0], dir: [1, 0] },
@@ -445,10 +507,11 @@ zones.push(
   { x: 20, y: 66, kind: 'drop', on: () => U.has('appleStand'), acc: { apple: stands.apple.store }, anchor: [21.7, 66, 1.0], dir: [1, 0] },
   { x: 20, y: 74, kind: 'drop', on: () => U.has('honeyStand'), acc: { honey: stands.honey.store }, anchor: [21.7, 74, 1.0], dir: [1, 0] },
   ...hives.map(h => ({ x: 15.2, y: h.y, kind: 'pick', on: () => U.has(h.id), type: 'honey', store: h.store, anchor: [13.7, h.y, 0.8], dir: [1, 0] })),
-  ...[press, pies].flatMap(b => [
+  ...[press, pies, smokery, deli].flatMap(b => [
     { x: 15.2, y: b.y0 + 1.2, kind: 'drop', on: () => U.has(b.id), acc: b.ins, anchor: b.inA, dir: [-1, 0] },
     { x: 15.2, y: b.y0 + 3.8, kind: 'pick', on: () => U.has(b.id), type: b.outType, store: b.out, anchor: b.outA, dir: [1, 0] }]),
-  ...[stands.juice, stands.pie].map(st => ({ x: 20, y: st.c, kind: 'drop', on: () => U.has(st.id), acc: { [st.type]: st.store }, anchor: [21.7, st.c, 1.0], dir: [1, 0] })));
+  ...[stands.juice, stands.pie, stands.fish, stands.smoked, stands.sandwich].map(st => ({ x: 20, y: st.c, kind: 'drop', on: () => U.has(st.id), acc: { [st.type]: st.store }, anchor: [21.7, st.c, 1.0], dir: [1, 0] })));
+const BREAD_OUT = zones.find(z => z.store === bakery.out), DELI_IN = zones.find(z => z.acc === deli.ins);
 zones.forEach(z => { z.in = false; });
 
 const PADS = [
@@ -514,13 +577,31 @@ const PADS = [
   { id: 'honeyCap', x: 20, y: 70.6, costs: [3000, 5000], icon: 'i_honey', title: 'Bigger honey stand', req: ['honeyStand'], msg: 'Room +12', up: () => { stands.honey.store.cap += 12; } },
   { id: 'juiceCap', x: 20, y: 79, costs: [6000, 9000], icon: 'i_juice', title: 'Bigger juice stand', req: ['juiceStand'], msg: 'Room +12', up: () => { stands.juice.store.cap += 12; } },
   { id: 'pieCap', x: 20, y: 86, costs: [8000, 12000], icon: 'i_pie', title: 'Bigger pie stand', req: ['pieStand'], msg: 'Room +12', up: () => { stands.pie.store.cap += 12; } },
-  { id: 'bee', x: 15.2, y: 93.2, cost: 110000, icon: 'i_bee', title: 'Golden bee', req: ['pieStand'], msg: 'Season complete!' },
+  { id: 'bee', x: 15.2, y: 93.2, cost: 110000, icon: 'i_bee', title: 'Golden bee', req: ['pieStand'], msg: 'Pond unlocked!' },
+  // the pond
+  { id: 'pier', x: 15.2, y: 100.2, cost: 14000, icon: 'i_pier', title: 'Pier', req: ['bee'], msg: 'Walk onto the pier!', ghost: [PIER_END, 99.2, 8.4, 2] },
+  { id: 'fishStand', x: 20, y: 100, cost: 12000, icon: 'i_fish', title: 'Fish stand', req: ['pier'] },
+  { id: 'smokery', x: 15.2, y: 114.5, cost: 70000, icon: 'i_house', title: 'Smokehouse', req: ['fishStand'], ghost: [7.5, 112, 5.3, 5] },
+  { id: 'smokedStand', x: 20, y: 114.5, cost: 45000, icon: 'i_smoked', title: 'Smoked fish stand', req: ['smokery'] },
+  { id: 'pier2', x: 15.2, y: 106.4, cost: 50000, icon: 'i_pier', title: 'Second pier', req: ['smokedStand'], ghost: [PIER_END, 105.4, 8.4, 2] },
+  { id: 'deli', x: 15.2, y: 121.5, cost: 150000, icon: 'i_house', title: 'Sandwich shop', req: ['pier2'], ghost: [7.5, 119, 5.3, 5] },
+  { id: 'sandwichStand', x: 20, y: 121.5, cost: 90000, icon: 'i_sandwich', title: 'Sandwich stand', req: ['deli'] },
+  { id: 'smokeryCap', x: 15.2, y: 110.8, costs: [14000, 20000], icon: 'i_house', title: 'Bigger smokehouse', req: ['smokedStand'], msg: 'More storage', up: () => { smokery.ins.fish.cap += 8; smokery.out.cap += 6; } },
+  { id: 'deliCap', x: 15.2, y: 118, costs: [18000, 26000], icon: 'i_house', title: 'Bigger sandwich shop', req: ['sandwichStand'], msg: 'More storage', up: () => { for (const t in deli.ins) deli.ins[t].cap += 4; deli.out.cap += 6; } },
+  { id: 'fishers', x: 17.4, y: 98, costs: [15000, 28000, 45000], icon: 'i_fisher', title: 'Hire a fisher', req: ['fishStand'], msg: 'Fisher +1', up() { helpers.push(mkHelper('fish', this.x, this.y, { x: 14, y: 103.3 })); } },
+  { id: 'cashier', x: 17.4, y: 103, costs: [30000, 50000], icon: 'i_cashier', title: 'Hire a cashier', req: ['fishStand'], msg: 'Cashier +1', up() { helpers.push(mkHelper('cash', this.x, this.y, { x: 18.9, y: this.lvl > 1 ? 78 : 108 })); } },
+  { id: 'carriersP', x: 17.4, y: 110, costs: [28000], icon: 'i_carrier', title: 'Buy a carrier', req: ['smokedStand'], msg: 'Carrier +1', up() { helpers.push(mkHelper('carry', this.x, this.y, { x: 16.5, y: 110 })); } },
+  { id: 'breadRun', x: 17.4, y: 118, costs: [40000], icon: 'i_runner', title: 'Bread runner', req: ['deli'], msg: 'Bread is on its way', up() { helpers.push(mkHelper('bread', this.x, this.y, { x: 16.5, y: 120.2 })); } },
+  { id: 'fishCap', x: 20, y: 96.6, costs: [7000, 12000], icon: 'i_fish', title: 'Bigger fish stand', req: ['fishStand'], msg: 'Room +12', up: () => { stands.fish.store.cap += 12; } },
+  { id: 'smokedCap', x: 20, y: 111, costs: [14000, 20000], icon: 'i_smoked', title: 'Bigger smoked fish stand', req: ['smokedStand'], msg: 'Room +12', up: () => { stands.smoked.store.cap += 12; } },
+  { id: 'sandwichCap', x: 20, y: 118, costs: [18000, 26000], icon: 'i_sandwich', title: 'Bigger sandwich stand', req: ['sandwichStand'], msg: 'Room +12', up: () => { stands.sandwich.store.cap += 12; } },
+  { id: 'goldfish', x: 15.2, y: 125.2, cost: 300000, icon: 'i_goldfish', title: 'Golden fish', req: ['sandwichStand'], msg: 'Season complete!' },
 ];
 const PADBY = {};
 PADS.forEach(p => { p.base = p.costs ? p.costs.slice() : [p.cost]; if (p.costs) { p.lvl = 0; p.cost = p.costs[0]; } p.paid = 0; p.done = false; p.on = false; p.acc = 0; p.fx = 0; p.half = false; PADBY[p.id] = p; });
 const priceOf = (base, k) => k === 1 ? base : Math.round(base * k / 50) * 50;
-// the orchard's costs are written at full size, so its factor is 1
-const lateK = p => LATE_NORTH_K[p.id] || [0, SOUTH_BUILDINGS.has(p.id) ? SOUTH_BUILD_K : SOUTH_UP_K, 1][partOf(p)];
+// the costs of the orchard and the pond are written at full size, so their factor is 1
+const lateK = p => LATE_NORTH_K[p.id] || [0, SOUTH_BUILDINGS.has(p.id) ? SOUTH_BUILD_K : SOUTH_UP_K, 1, 1][partOf(p)];
 const padK = (p, f) => lateK(p) ? lateK(p) * (1 + FEATHER_COST * f) : 1;
 const padCosts = (p, f) => p.base.map(c => priceOf(c, padK(p, f)));
 // the first helper levels belong to the north before the bakery, the last one to the south
@@ -583,15 +664,22 @@ const OBST = [
   { on: () => U.has('cakeStand'), r: [21.05, 54.9, 23, 58.1] },
   { on: () => U.has('appleStand'), r: [21.05, 64.4, 23, 67.6] },
   { on: () => U.has('honeyStand'), r: [21.05, 72.4, 23, 75.6] },
-  ...[stands.juice, stands.pie].map(st => ({ on: () => U.has(st.id), r: [21.05, st.c - 1.6, 23, st.c + 1.6] })),
-  ...[press, pies].map(b => ({ on: () => U.has(b.id), r: [7.3, b.y0 - 0.2, 14.3, b.y0 + 5.2] })),
+  ...[stands.juice, stands.pie, stands.fish, stands.smoked, stands.sandwich].map(st => ({ on: () => U.has(st.id), r: [21.05, st.c - 1.6, 23, st.c + 1.6] })),
+  ...[press, pies, smokery, deli].map(b => ({ on: () => U.has(b.id), r: [7.3, b.y0 - 0.2, 14.3, b.y0 + 5.2] })),
   ...hives.map(h => ({ on: () => U.has(h.id), r: [h.x - 1, h.y - 0.9, 14.3, h.y + 0.9] })),
   { on: () => U.has('bee'), r: [12.1, 92.5, 13.5, 93.9] },
+  { on: () => U.has('goldfish'), r: [12.1, 124.5, 13.5, 125.9] },
+  // the water: everything between the banks except the piers that are built
+  { on: pondOpen, r: [-1, WATER_Y0, SHORE, piers[0].y - PIER_W] },
+  { on: pondOpen, r: [-1, piers[0].y + PIER_W, SHORE, piers[1].y - PIER_W] },
+  { on: pondOpen, r: [-1, piers[1].y + PIER_W, SHORE, WATER_Y1] },
+  { on: pondOpen, r: [-1, WATER_Y0, PIER_END, WATER_Y1] },
+  ...piers.map(p => ({ on: () => pondOpen() && !U.has(p.id), r: [-1, p.y - PIER_W - 0.5, SHORE, p.y + PIER_W + 0.5] })),
 ];
 
 const plants = [], statics = [], tufts = [], helpers = [], customers = [], flyers = [], parts = [], texts = [];
 const ZERO = { x: 0, y: 0 };
-const pl = { x: 17.4, y: 14, vx: 0, vy: 0, fdx: -1, fdy: 0, bx: 0.4, by: 0, fx: -1, front: false, walkT: 0, mv: 0, stack: [], sway: [], inc: 0, cutT: 0, cutCd: 0, xfer: 0, cashCd: 0, idle: 0, fullT: 0, ride: false, d: 0 };
+const pl = { x: 17.4, y: 14, vx: 0, vy: 0, fdx: -1, fdy: 0, bx: 0.4, by: 0, fx: -1, front: false, walkT: 0, mv: 0, stack: [], sway: [], inc: 0, cutT: 0, cutCd: 0, xfer: 0, cashCd: 0, fishCd: 0, rodT: 0, idle: 0, fullT: 0, ride: false, d: 0 };
 pl.draw = () => { if (pl.ride) drawHorse(horse); drawChar(pl, PLAYER_LOOK); };
 // the horse: only a faster way around. From the saddle the farmer can collect cash and nothing else
 const RIDE_SPEED = 8.5, RIDE_Z = 0.8, HORSE_K = 1.28, CALL_SPEED = 13;
@@ -601,7 +689,10 @@ const PLAYER_LOOK = { shirt: '#e8604c', pants: '#3f6fd1', skin: '#f6cfa5', hair:
 const HARV_LOOK = { shirt: '#f4f1e6', pants: '#2f9d62', skin: '#e9b98a', hair: '#3a2a1e', hat: 'cap', hatC: '#2f9d62', bib: true, pack: true, tool: true };
 const CARRY_LOOK = { shirt: '#ffd166', pants: '#7a5bd1', skin: '#c98f62', hair: '#1e1e24', hat: 'cap', hatC: '#7a5bd1', bib: true, pack: true };
 const PICK_LOOK = { shirt: '#f7e3c0', pants: '#c2523a', skin: '#f0c090', hair: '#8a4a24', hat: 'cap', hatC: '#d2523a', bib: true, pack: true };
-const HELPER_LOOK = { harv: HARV_LOOK, carry: CARRY_LOOK, fruit: PICK_LOOK };
+const FISH_LOOK = { shirt: '#ffe08a', pants: '#2b7fa8', skin: '#e9b98a', hair: '#5a3a22', hat: 'straw', hatC: '#2b7fa8', bib: true, pack: true };
+const CASH_LOOK = { shirt: '#ffffff', pants: '#2c4f7c', skin: '#f6cfa5', hair: '#3a2a1e', hat: 'cap', hatC: '#2f8f3d', bib: true, bag: true };
+const BREAD_LOOK = { shirt: '#fff3df', pants: '#a3432f', skin: '#c98f62', hair: '#1e1e24', hat: 'cap', hatC: '#fffaf0', bib: true, pack: true };
+const HELPER_LOOK = { harv: HARV_LOOK, carry: CARRY_LOOK, fruit: PICK_LOOK, fish: FISH_LOOK, cash: CASH_LOOK, bread: BREAD_LOOK };
 const SHIRTS = ['#e8604c', '#4c8fe8', '#f2b632', '#6cc24a', '#b06fd8', '#ff8fb1', '#39b7b0', '#f08a3c', '#ffffff'];
 const PANTS = ['#3b4a6b', '#5a4634', '#44566b', '#6b4a5a', '#2f5d50'];
 const SKINS = ['#f6cfa5', '#e9b98a', '#c98f62', '#8d5a3b', '#fbd9b8'];
@@ -679,6 +770,52 @@ function updBee(b, dt) {
   } else if (b.state === 'out') { if (fly(b.tree.x + b.ox, b.tree.y + b.oy, 2.3)) { b.state = 'sip'; b.t = 1.5; } }
   else if (b.state === 'sip') { b.t -= dt; if (b.t <= 0) b.state = 'back'; }
   else if (fly(h.x, h.y, 1.1)) { b.state = 'home'; b.t = rnd(0.2, 0.7); h.store.pend--; h.store.n++; if (dist(h.x, h.y, pl.x, pl.y) < 9) sfx.honey(); }
+}
+// ---------- fish ----------
+function openPier(p, born) { p.born = born; for (let i = 0; i < SCHOOL; i++) addFish(p, true); }
+function addFish(p, there) {
+  const f = { p, x: there ? rnd(1.6, 11) : 0.9, y: there ? p.y + rnd(-2.6, 2.6) : clamp(p.y + rnd(-2.4, 2.4), WATER_Y0 + 0.6, WATER_Y1 - 0.6), a: there ? 1 : 0, dir: rnd(6.28), ph: rnd(6.28), sp: 0, tx: 0, ty: 0, wait: 0 };
+  f.y = clamp(f.y, WATER_Y0 + 0.6, WATER_Y1 - 0.6); aimFish(f); p.fish.push(f);
+}
+const pierUnder = ch => { if (!(ch.x < SHORE && pondOpen())) return null; for (const p of piers) if (U.has(p.id) && Math.abs(ch.y - p.y) < PIER_W + 0.1) return p; return null; };
+// the fish gather around whoever stands on their pier, otherwise they wander
+function aimFish(f) {
+  const who = !pl.ride && pierUnder(pl) === f.p ? pl : helpers.find(h => h.state === 'fishing' && h.tp === f.p && Math.random() < 0.6);
+  const side = Math.random() < 0.5 ? -1 : 1;
+  f.tx = clamp(who ? who.x + rnd(-1.9, 1.9) : rnd(1.4, 11), 1.2, 11.1);
+  f.ty = clamp(f.p.y + side * rnd(1.4, who ? 2.3 : 3), WATER_Y0 + 0.6, WATER_Y1 - 0.6); f.near = !!who;
+}
+function nearestFish(ch, p) {
+  let best = null, bd = REACH; for (const f of p.fish) if (f.a > 0.9) { const d = dist(f.x, f.y, ch.x, ch.y); if (d < bd) { bd = d; best = f; } }
+  return best;
+}
+function catchFish(f, ch) {
+  f.p.fish.splice(f.p.fish.indexOf(f), 1); ch.inc++; if (ripples.length < 24) ripples.push({ x: f.x, y: f.y, t: 0 });
+  for (let i = 0; i < 7; i++) part(f.x, f.y, 0.05, rnd(-1.1, 1.1), rnd(-1.1, 1.1), rnd(1.6, 3.4), rnd(0.35, 0.6), pick(['#ffffff', '#d6f3ff', '#8fd6f2']), rnd(3, 5), 9, 1);
+  fly('fish', f.x, f.y, 0, () => stackTop(ch), 0.38, () => { ch.inc--; ch.stack.push('fish'); if (ch === pl) sfx.pick(ch.stack.length); }, 1.5);
+  if (ch === pl) sfx.splash();
+}
+function updPond(dt) {
+  for (let i = ripples.length - 1; i >= 0; i--) if ((ripples[i].t += dt) > 0.9) ripples.splice(i, 1);
+  for (const p of piers) {
+    if (!U.has(p.id)) continue;
+    if (p.fish.length < SCHOOL && (p.t += dt) >= FISH_T) { p.t = 0; addFish(p, false); }
+    for (const f of p.fish) {
+      f.a = Math.min(1, f.a + dt * 1.4);
+      if (f.wait > 0) { f.wait -= dt; f.sp *= 1 - Math.min(1, dt * 3); }
+      else {
+        const dx = f.tx - f.x, dy = f.ty - f.y, d = Math.hypot(dx, dy);
+        if (d < 0.25) { f.wait = f.near ? rnd(0.1, 0.5) : rnd(0.2, 1.6); aimFish(f); }
+        else {
+          let da = Math.atan2(dy, dx) - f.dir; da = Math.atan2(Math.sin(da), Math.cos(da));
+          f.dir += da * Math.min(1, dt * 4); f.sp += ((f.near ? 2.4 : 1.1) - f.sp) * Math.min(1, dt * 3);
+          if (Math.abs(da) > 1) f.sp *= 1 - Math.min(1, dt * 4);
+        }
+      }
+      f.x = clamp(f.x + Math.cos(f.dir) * f.sp * dt, 0.9, 11.2); f.y = clamp(f.y + Math.sin(f.dir) * f.sp * dt, WATER_Y0 + 0.5, WATER_Y1 - 0.5);
+      f.ph += dt * (4 + f.sp * 5);
+    }
+  }
 }
 function mkHelper(kind, x, y, home) {
   const h = { kind, home: home || { x: 16.5, y: 8.0 }, x, y, vx: 0, vy: 0, fdx: 0, fdy: 1, bx: 0, by: -0.4, fx: 1, front: true, walkT: 0, mv: 0, stack: [], sway: [], inc: 0, cap: helperCap(), state: 'idle', job: '', path: [], wait: 0.6, cutT: 0, cutCd: 0, tp: null, zone: null, xfer: 0, xw: 0, d: 0, born: time };
@@ -827,7 +964,15 @@ function unlock(pad, fx) {
     case 'pies': pies.born = born; break;
     case 'hive': addBees(hives[0], born); break;
     case 'hive2': addBees(hives[1], born); break;
-    case 'bee': beeBorn = born; if (fx) seasonDone(); break;
+    case 'bee': beeBorn = born; if (fx) unlockPond(); break;
+    case 'pier': openPier(piers[0], born); break;
+    case 'pier2': openPier(piers[1], born); break;
+    case 'fishStand': stands.fish.born = born; break;
+    case 'smokedStand': stands.smoked.born = born; break;
+    case 'sandwichStand': stands.sandwich.born = born; break;
+    case 'smokery': smokery.born = born; break;
+    case 'deli': deli.born = born; break;
+    case 'goldfish': goldfishBorn = born; if (fx) seasonDone(); break;
   }
   if (fx) {
     const x = ROOM_PAD_IDS.has(pad.id) ? pl.x : pad.x, y = ROOM_PAD_IDS.has(pad.id) ? pl.y : pad.y;
@@ -838,18 +983,48 @@ function unlock(pad, fx) {
 }
 function unlockSouth() { S.confT = 3; sfx.win(); floatText(STAT.x, STAT.y, 2.6, 'South farm unlocked!', '#fff7b0', 20); }
 function unlockOrchard() { S.confT = 3; sfx.win(); floatText(pl.x, pl.y, 2.8, 'Orchard unlocked!', '#fff7b0', 20); }
+function unlockPond() { S.confT = 3; sfx.win(); floatText(pl.x, pl.y, 2.8, 'Pond unlocked!', '#fff7b0', 20); }
+// the golden fish grants one wish a season, and it lasts for every season after that
+const WISH_MAX = 3, WISH_CAP = 5;
+const WISHES = [
+  { name: 'Bigger basket', icon: 'i_basket', text: () => '+' + WISH_CAP + ' carrying slots from the start' },
+  { name: 'Faster helpers', icon: 'i_boots', text: () => 'All helpers walk +0.5 faster' },
+  { name: 'Early helper', icon: 'i_worker', text: n => ['Start with a mower', 'Start with a carrier too', 'Start with one more mower', ''][n] },
+];
+let wish = -1;
+function renderWishes() {
+  const box = $('wishes'), left = S.wishes.some(n => n < WISH_MAX);
+  $('wishBox').hidden = !left; $('next').disabled = left && wish < 0;
+  if (!box.childElementCount) WISHES.forEach((w, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'wish';
+    b.innerHTML = '<canvas width="90" height="90"></canvas><span><b></b><i></i></span><em></em>';
+    b.querySelector('canvas').getContext('2d').drawImage(SPR[w.icon].c, 0, 0); b.querySelector('b').textContent = w.name;
+    b.addEventListener('click', () => { wish = i; renderWishes(); }); box.append(b);
+  });
+  WISHES.forEach((w, i) => {
+    const b = box.children[i], n = S.wishes[i]; if (!b) return;
+    b.disabled = n >= WISH_MAX; b.classList.toggle('on', wish === i); b.setAttribute('aria-pressed', String(wish === i));
+    b.querySelector('i').textContent = n >= WISH_MAX ? 'Complete' : w.text(n); b.querySelector('em').textContent = n + '/' + WISH_MAX;
+  });
+}
+// helpers that come with the wish are there from the first minute, next to those bought later
+function wishHelpers() {
+  const n = S.wishes[2];
+  if (n > 0) helpers.push(mkHelper('harv', LANE, 11.8)); if (n > 1) helpers.push(mkHelper('carry', LANE, 16.4)); if (n > 2) helpers.push(mkHelper('harv', LANE, 13));
+}
 // seasons: finishing the farm earns a golden feather; a new season rebuilds the farm with higher prices
 function showWin() {
-  const n = S.feathers + 1;
+  const n = S.feathers + 1; wish = -1; renderWishes();
   $('winT').textContent = 'Season ' + n + ' complete!';
-  $('winP').textContent = 'Start a new season: the farm is rebuilt from scratch. Each finished season raises the prices of your goods by 25% for good, so the early farm grows faster. From the bread stand on, the farm costs more with every season too. In the next season your goods sell for ' + n * 25 + '% more.';
+  $('winP').textContent = 'A new season starts the farm from scratch. Your goods sell for ' + n * 25 + '% more than in the first season, and from the bread stand on the farm costs more too.';
   closeUpgradeMenu();   // the shop would cover the choice
   $('win').hidden = false;
 }
 function seasonDone() { S.confT = 4; sfx.win(); S.spot = true; setTimeout(showWin, 1400); }
 function newSeason() {
+  const w = S.wishes.slice(); if (w[wish] < WISH_MAX) w[wish]++; else if (w.some(n => n < WISH_MAX)) return;   // the wish has to be made first
   wiped = true;
-  try { localStorage.setItem(KEY, JSON.stringify({ m: 0, u: [], p: {}, mu: muted, f: S.feathers + 1, x: Math.floor(S.xp) })); } catch (e) { /* private mode */ }
+  try { localStorage.setItem(KEY, JSON.stringify({ m: 0, u: [], p: {}, mu: muted, f: S.feathers + 1, x: Math.floor(S.xp), w })); } catch (e) { /* private mode */ }
   location.reload();
 }
 
@@ -861,7 +1036,7 @@ function save() {
     const p = {}; PADS.forEach(x => { if (!x.done && x.paid > 0) p[x.id] = x.paid; });
     const l = {}; PADS.forEach(x => { if (x.costs && x.lvl) l[x.id] = x.lvl; });
     const c = {}; standList.forEach(st => { if (st.due > 0) c[st.type] = st.due; });   // pieces sold, money not collected yet
-    localStorage.setItem(KEY, JSON.stringify({ c, m: S.money, u: PADS.filter(x => x.done && !x.costs).map(x => x.id), p, l, hs: S.helperSpeedLevel, hc: S.helperCapLevel, mu: muted, f: S.feathers, x: Math.floor(S.xp) }));
+    localStorage.setItem(KEY, JSON.stringify({ c, m: S.money, u: PADS.filter(x => x.done && !x.costs).map(x => x.id), p, l, hs: S.helperSpeedLevel, hc: S.helperCapLevel, mu: muted, f: S.feathers, x: Math.floor(S.xp), w: S.wishes }));
   } catch (e) { /* private mode: play without saving */ }
 }
 function importSaveFromLink() {
@@ -883,6 +1058,8 @@ function load() {
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!d) return;
     S.money = d.m | 0; S.shown = S.money; muted = !!d.mu; S.feathers = Math.max(0, d.f | 0);
+    if (Array.isArray(d.w)) S.wishes = S.wishes.map((_, i) => clamp(d.w[i] | 0, 0, WISH_MAX));   // saves from before the pond have none
+    S.cap += S.wishes[0] * WISH_CAP; wishHelpers();
     applyPrices();
     S.helperSpeedLevel = clamp(d.hs | 0, 0, HELPER_SPEED_COSTS.length);
     S.helperCapLevel = clamp(d.hc | 0, 0, HELPER_CAP_COSTS.length);
@@ -936,12 +1113,15 @@ const ROOM_CARDS = [
   { id: 'boots', group: 'playerCards', name: 'Walk speed', icon: 'i_boots', stages: ['boots'], effect: () => '+1.4 walk speed' },
   { id: 'horse', group: 'playerCards', name: 'Horse', icon: 'i_horse', stages: ['horse'], show: orchardOpen, effect: () => 'Ride fast, collect cash' },
   { id: 'mowers', group: 'helperCards', name: 'Mowers', icon: 'i_worker', stages: ['helper1', 'mowersN', 'helper3', 'mowersS'], effect: () => '+1 mower' },
-  { id: 'carriers', group: 'helperCards', name: 'Carriers', icon: 'i_carrier', stages: ['helper2', 'carriersN', 'helper4', 'carriersS', 'carriersO'], effect: () => '+1 carrier' },
+  { id: 'carriers', group: 'helperCards', name: 'Carriers', icon: 'i_carrier', stages: ['helper2', 'carriersN', 'helper4', 'carriersS', 'carriersO', 'carriersP'], effect: () => '+1 carrier' },
   { id: 'pickers', group: 'helperCards', name: 'Pickers', icon: 'i_picker', stages: ['pickers'], show: () => U.has('trees'), effect: () => '+1 apple picker' },
+  { id: 'fishers', group: 'helperCards', name: 'Fishers', icon: 'i_fisher', stages: ['fishers'], show: () => U.has('fishStand'), effect: () => '+1 fisher' },
+  { id: 'cashier', group: 'helperCards', name: 'Cashiers', icon: 'i_cashier', stages: ['cashier'], show: () => U.has('fishStand'), effect: p => p.lvl ? 'Collects orchard cash' : 'Collects pond cash' },
+  { id: 'breadRun', group: 'helperCards', name: 'Bread runner', icon: 'i_runner', stages: ['breadRun'], show: () => U.has('deli'), effect: () => 'Brings bread to the pond' },
   { id: 'helperSpeed', group: 'helperCards', name: 'Helper speed', icon: 'i_boots', costs: HELPER_SPEED_COSTS, field: 'helperSpeedLevel', req: 'helper1', effect: () => '+0.5 helper speed' },
   { id: 'helperCap', group: 'helperCards', name: 'Helper basket', icon: 'i_basket', costs: HELPER_CAP_COSTS, field: 'helperCapLevel', req: 'helper2', effect: () => '+2 helper slots' },
   // a stand's card shows up once the stand is built
-  ...standList.map(st => st.type).map(t => ({ id: t + 'Stand', group: 'standCards', name: t[0].toUpperCase() + t.slice(1) + ' stand', icon: 'i_' + t, stages: [t + 'Cap'], show: () => U.has(t + 'Stand'), effect: () => '+12 goods, cash pile +' + CASH_CAP_UP })),
+  ...standList.map(st => st.type).map(t => ({ id: t + 'Stand', group: 'standCards', name: t === 'smoked' ? 'Smoked fish stand' : t[0].toUpperCase() + t.slice(1) + ' stand', icon: 'i_' + t, stages: [t + 'Cap'], show: () => U.has(t + 'Stand'), effect: () => '+12 goods, cash pile +' + CASH_CAP_UP })),
 ];
 const CARD_OF = {};   // pad id -> the shop card that sells it
 ROOM_CARDS.forEach(c => { if (c.stages) c.stages.forEach(id => { CARD_OF[id] = c; }); });
@@ -958,11 +1138,11 @@ function roomCardState(card) {
     const max = all.reduce((n, p) => n + size(p), 0), open = stages.reduce((n, p) => n + size(p), 0);
     const pad = stages.find(p => !p.done);
     const missing = pad && pad.req.find(id => !U.has(id));
-    return { level, max, open, pad, cost: pad ? pad.cost - pad.paid : 0, ready: !!pad && padVisible(pad), effect: pad ? card.effect(pad) : '', reason: missing ? 'Requires ' + PADBY[missing].title : '' };
+    return { level, max, open, pad, cost: pad ? pad.cost - pad.paid : 0, ready: !!pad && padVisible(pad), after: ['', 'egg', 'feather', 'bee'][Math.max(1, ...all.filter(p => !p.done).slice(0, 1).map(partOf))], effect: pad ? card.effect(pad) : '', reason: missing ? 'Requires ' + PADBY[missing].title : '' };
   }
   const level = S[card.field], max = card.costs.length, open = egg ? max : NORTH_HELPER_LEVELS;
   const missing = !U.has(card.req);
-  return { level, max, open, cost: level < open ? card.costs[level] : 0, ready: level < open && !missing, effect: level < open ? card.effect() : '', reason: missing ? 'Requires ' + PADBY[card.req].title : '' };
+  return { level, max, open, cost: level < open ? card.costs[level] : 0, ready: level < open && !missing, after: 'egg', effect: level < open ? card.effect() : '', reason: missing ? 'Requires ' + PADBY[card.req].title : '' };
 }
 let menuTop = 0;   // top edge of the open shop panel in CSS pixels, so the camera can keep the farmer above it
 function renderUpgradeMenu() {
@@ -972,7 +1152,7 @@ function renderUpgradeMenu() {
     const maxed = state.level >= state.max, later = !maxed && state.level >= state.open;
     ui.button.hidden = !!card.show && !card.show();
     ui.level.textContent = state.level + '/' + state.max;
-    ui.effect.textContent = maxed ? 'Complete' : later ? 'More after the golden ' + (U.has('statue') ? 'feather' : 'egg') : state.effect + (state.reason ? ' · ' + state.reason : '');
+    ui.effect.textContent = maxed ? 'Complete' : later ? 'More after the golden ' + state.after : state.effect + (state.reason ? ' · ' + state.reason : '');
     ui.price.textContent = maxed ? 'MAX' : later ? 'Later' : '$' + state.cost.toLocaleString('en-US');
     ui.button.disabled = maxed || later || !state.ready || S.money < state.cost;
     ui.button.classList.toggle('max', maxed);
@@ -1098,6 +1278,15 @@ function updPlayer(dt) {
     if (work && t.state === RIPE && t.down < APPLES && p.mv > 0.2) shakeTree(t, p);
   }
 
+  // standing on a pier makes the fish around it jump into the basket
+  p.fishCd -= dt; p.rodT = Math.max(0, p.rodT - dt);
+  const pier = work ? pierUnder(p) : null;
+  if (pier) {
+    const f = nearestFish(p, pier); if (free > 0) p.rodT = 0.3;
+    if (f && free > 0) { if (p.fishCd <= 0) { catchFish(f, p); free--; p.fishCd = 0.17; } }
+    else if (f && p.fullT <= 0) { floatText(p.x, p.y, 2.2 + p.stack.length * 0.2, 'FULL!', '#ffe27a', 16); p.fullT = 1.6; }
+  }
+
   // drop / pick-up zones
   p.xfer -= dt;
   for (const z of zones) {
@@ -1138,9 +1327,9 @@ function updPlayer(dt) {
   // a locked pad under the farmer explains what has to be bought before it opens
   lockedOn = null;
   for (const pad of PADS) if (!ROOM_PAD_IDS.has(pad.id) && Math.abs(p.x - pad.x) < 1.0 && Math.abs(p.y - pad.y) < 1.0 && padTeased(pad)) lockedOn = pad;
-  // after the season is finished, standing on the spot of the golden bee opens the new-season choice again
-  if (work && U.has('bee')) {
-    const on = Math.abs(p.x - PADBY.bee.x) < 1.0 && Math.abs(p.y - PADBY.bee.y) < 1.0;
+  // after the season is finished, standing on the spot of the golden fish opens the new-season choice again
+  if (work && U.has('goldfish')) {
+    const on = Math.abs(p.x - PADBY.goldfish.x) < 1.0 && Math.abs(p.y - PADBY.goldfish.y) < 1.0;
     if (!on) S.spot = false; else if (!S.spot && p.idle > 0.5 && $('win').hidden) { S.spot = true; showWin(); }
   }
   if (gainAcc > 0) { gainT -= dt; if (gainT <= 0) { floatText(p.x, p.y, 2.4, '+' + gainAcc, '#b8ff9a', 18); gainAcc = 0; } }
@@ -1166,10 +1355,11 @@ function toggleRide() {
 const inObst = (x, y, r) => OBST.some(o => o.on() && x > o.r[0] - r && x < o.r[2] + r && y > o.r[1] - r && y < o.r[3] + r);
 // where the horse waits: beside the farmer, off the marked spots and off the lane when there is room
 function horseSpot() {
+  if (pierUnder(pl)) return { x: SHORE + 1.4, y: pl.y };   // from a pier it walks back to the shore
   let best = { x: pl.x, y: pl.y }, bs = 1e9;
   for (let i = 0; i < 16; i++) {
     const a = i * Math.PI / 8, r = 1.7, x = pl.x + Math.cos(a) * r, y = pl.y + Math.sin(a) * r;
-    if (x < 0.9 || x > 21.1 || y < 0.9 || y > farmEnd() - 0.9 || inObst(x, y, 0.4)) continue;
+    if (x < 0.9 || x > 21.1 || y < 0.9 || y > farmEnd() - 0.9 || inObst(x, y, 0.4) || pierUnder({ x, y })) continue;
     let s = Math.abs(x - LANE) < 1 ? 1 : 0;
     if (zones.some(z => z.on() && dist(z.x, z.y, x, y) < 1.5) || standList.some(st => U.has(st.id) && dist(st.cashX, st.cashY, x, y) < 1.5)) s += 2;
     if (PADS.some(p => !ROOM_PAD_IDS.has(p.id) && padVisible(p) && dist(p.x, p.y, x, y) < 1.6)) s += 2;
@@ -1184,7 +1374,7 @@ function updHorse(dt) {
     const spd = Math.hypot(pl.vx, pl.vy); h.x = pl.x; h.y = pl.y; h.fx = pl.fx; h.mv = pl.mv; h.walkT += dt * spd * 1.9;
   } else if (h.call) {
     // down the lane to the farmer's row, then straight to them
-    const far = Math.abs(h.y - pl.y) > 1.6, tx = far ? LANE : pl.x, ty = far && Math.abs(h.x - LANE) > 0.5 ? h.y : pl.y;
+    const far = Math.abs(h.y - pl.y) > (pierUnder(pl) ? 0.2 : 1.6) && !pierUnder(h), tx = far ? LANE : pl.x, ty = far && Math.abs(h.x - LANE) > 0.5 ? h.y : pl.y;
     step(h, tx, ty, CALL_SPEED, dt); sfx.hoof();
     if (dist(h.x, h.y, pl.x, pl.y) < 0.7) { h.call = false; pl.ride = true; boardFx(); }
   } else if (dist(h.x, h.y, h.sx, h.sy) > 0.06) step(h, h.sx, h.sy, 3.2, dt);
@@ -1336,7 +1526,8 @@ function updStands(dt) {
   }
 }
 
-// helpers: a mower (cuts corn, feeds whoever needs corn), a carrier (moves goods) and a picker (shakes the apple trees)
+// helpers: a mower (cuts corn, feeds whoever needs corn), a carrier (moves goods), a picker (shakes the apple trees),
+// a fisher (works on the piers), a cashier (collects cash in one part of the farm) and a bread runner (bakery to pond)
 const inField = (x, y) => x >= 14.2 ? 0 : (y > 8.9 && y < 19.1) ? 1 : (y > 37.9 && y < 46.1) ? 2 : (x < 11.4 && y > 62 && y < 79) ? 3 : 0;
 // the hives stand between the lane and the trees, so pickers go around them
 const rowPast = y => { for (const h of hives) if (U.has(h.id) && Math.abs(y - h.y) < 1.4) return h.y + (y < h.y ? -1.4 : 1.4); return y; };
@@ -1353,10 +1544,12 @@ function route(h, tx, ty) {
   }
   h.path.push({ x: tx, y: ty }); h.state = 'go';
 }
-function bestDrop(type) {
+function bestDrop(type, h) {
   let best = null, br = 2;
   for (const z of zones) {
     if (z.kind !== 'drop' || !z.on()) continue; const st = z.acc[type]; if (!st || room(st) <= 0) continue;
+    // once a runner brings the bread to the pond, carriers no longer walk the whole farm with it
+    if (h && h.kind === 'carry' && st === deli.ins.bread && PADBY.breadRun.lvl) continue;
     const r = (st.n + st.pend) / st.cap; if (r < br) { br = r; best = z; }
   }
   return best;
@@ -1378,6 +1571,30 @@ function nearestFruit(h) {
 }
 function decide(h) {
   const free = h.cap - h.stack.length - h.inc;
+  if (h.kind === 'fish') {
+    if (h.stack.length && (free <= 0 || h.dry)) {
+      const z = bestDrop('fish'); if (z) { h.job = 'drop'; h.zone = z; h.dry = false; route(h, z.x, z.y); } else h.wait = 0.5;
+      return;
+    }
+    let best = null, bn = 1; for (const p of piers) if (U.has(p.id)) { const n = p.fish.length - 5 * helpers.filter(o => o !== h && o.kind === 'fish' && o.tp === p).length + 6; if (n > bn && p.fish.length > 1) { bn = n; best = p; } }
+    if (best) { const i = helpers.filter(o => o.kind === 'fish').indexOf(h); h.job = 'fish'; h.tp = best; h.dryT = 0; h.dry = false; route(h, 5.4 + (i % 3) * 2.2, best.y + (i % 2 ? 0.4 : -0.4)); }
+    else { h.tp = null; h.wait = 0.6; }
+    return;
+  }
+  if (h.kind === 'cash') {
+    // the richest pile of this cashier's part of the farm
+    let b = null; for (const st of standList) if (U.has(st.id) && partOf({ y: st.c }) === partOf(h.home) && st.due >= 8 && (!b || st.due * st.price > b.due * b.price)) b = st;
+    if (b) { h.job = 'cash'; h.tp = b; h.got = 0; route(h, b.cashX - 0.55, b.cashY); }
+    else if (dist(h.x, h.y, h.home.x, h.home.y) > 0.5) { h.job = 'home'; route(h, h.home.x, h.home.y); }
+    else h.wait = 0.5;
+    return;
+  }
+  if (h.kind === 'bread') {
+    if (h.stack.length) { if (room(deli.ins.bread) > 0) { h.job = 'drop'; h.zone = DELI_IN; route(h, DELI_IN.x, DELI_IN.y); } else if (dist(h.x, h.y, h.home.x, h.home.y) > 0.5) { h.job = 'home'; route(h, h.home.x, h.home.y); } else h.wait = 0.5; }
+    else if (bakery.out.n > 1) { h.job = 'pick'; h.zone = BREAD_OUT; h.xw = 0; route(h, BREAD_OUT.x, BREAD_OUT.y); }
+    else h.wait = 0.5;
+    return;
+  }
   if (h.kind === 'fruit') {
     const g = free > 0 ? nearestFruit(h) : null, z = h.stack.length && (!g || free <= 0) ? bestDrop('apple') : null;
     if (g) { h.job = 'fruit'; h.tp = g; g.claim = h; if (g.type) route(h, g.x, g.y); else route(h, g.x + 0.85, g.y + 0.3); }
@@ -1394,14 +1611,15 @@ function decide(h) {
     return;
   }
   if (h.stack.length) {
-    const z = bestDrop(h.stack[h.stack.length - 1]);
+    const z = bestDrop(h.stack[h.stack.length - 1], h);
     if (z) { h.job = 'drop'; h.zone = z; route(h, z.x, z.y); } else h.wait = 0.6;
     return;
   }
-  // carriers look for work on their own side of the farm first, the orchard or the rest, so they do not walk all day
+  // carriers look for work on their own side of the farm first, the pond, the orchard or the rest, so they do not walk all day
+  const side = p => Math.max(1, partOf(p));
   let best = null, bn = 1;
   for (const own of [true, false]) {
-    for (const z of zones) if (z.kind === 'pick' && z.on() && z.store.n > bn && (z.y > SOUTH) === (h.home.y > SOUTH) === own && bestDrop(z.type)) { best = z; bn = z.store.n; }
+    for (const z of zones) if (z.kind === 'pick' && z.on() && z.store.n > bn && (side(z) === side(h.home)) === own && bestDrop(z.type, h)) { best = z; bn = z.store.n; }
     if (best) break;
   }
   if (best) { h.job = 'pick'; h.zone = best; h.xw = 0; route(h, best.x, best.y); }
@@ -1427,7 +1645,25 @@ function updHelpers(dt) {
         const t = h.tp;
         if (t && !t.type && arrived && t.state === RIPE && t.down < APPLES) { shakeTree(t, h); h.wait = 0.55; }
         if (arrived || free <= 0 || t.gone || (!t.type && t.state !== RIPE)) { if (t.claim === h) t.claim = null; h.tp = null; h.state = 'idle'; h.path.length = 0; }
-      } else if (arrived) { if (h.job === 'home') { h.state = 'idle'; h.wait = 0.4; } else { h.state = 'xfer'; h.xfer = 0.15; h.xw = 0; } }
+      } else if (arrived && h.job === 'fish') { h.state = 'fishing'; h.dryT = 0; h.cutCd = 0.3; h.fdx = 0; h.fdy = h.y < h.tp.y ? -1 : 1; }
+      else if (arrived && h.job === 'cash') { h.state = 'till'; h.got = 0; h.xw = 0; }
+      else if (arrived) { if (h.job === 'home') { h.state = 'idle'; h.wait = 0.4; } else { h.state = 'xfer'; h.xfer = 0.15; h.xw = 0; } }
+    } else if (h.state === 'fishing') {
+      halt(h); const free = h.cap - h.stack.length - h.inc; h.rodT = 0.3;
+      if (free > 0) { const f = nearestFish(h, h.tp); h.dryT = f ? 0 : h.dryT + dt; if (f && h.cutCd <= 0) { catchFish(f, h); h.cutCd = 0.42; } }
+      if (free <= 0 ? h.inc === 0 : h.dryT > 2.4) { h.dry = h.stack.length > 0; h.state = 'idle'; h.rodT = 0; if (!h.dry) h.wait = 0.4; }
+    } else if (h.state === 'till') {
+      // a cashier empties the pile bill by bill and the money goes straight to the farm
+      halt(h); h.xw -= dt; const st = h.tp;
+      if (h.xw <= 0) {
+        if (st.cash.length) {
+          for (let i = 0; i < 2 && st.cash.length; i++) {
+            const n = st.cash.pop(), v = n * piecePrice(st), c = cashPos(st, st.cash.length); st.due -= n; S.money += v; incomeAcc += v; h.got += v;
+            fly('cash', c[0], c[1], c[2], () => [h.x, h.y, 0.9], 0.2, null, 0.7);
+          }
+          h.xw = 0.05;
+        } else { if (h.got) floatText(h.x, h.y, 2.2, '+' + h.got, '#b8ff9a', 14); h.state = 'idle'; h.wait = 0.3; }
+      }
     } else if (h.state === 'xfer') {
       halt(h); h.xfer -= dt;
       if (h.xfer <= 0) {
@@ -1478,7 +1714,7 @@ function updBoosts(dt) {
   if (boost.spawnT <= 0) { boost.spawnT = rnd(180, 330); spawnBoost(pick(avail)); }
 }
 function spawnBoost(b) {
-  const maxY = [28.4, 59.5, 93][openPart()];
+  const maxY = [28.4, 59.5, 93, 125][openPart()];
   for (let i = 0; i < 30; i++) {
     const x = LANE + rnd(-0.45, 0.45), y = clamp(pl.y + rnd(-8, 8), 1.4, maxY);
     if (dist(x, y, pl.x, pl.y) < 3) continue;
@@ -1515,7 +1751,7 @@ function updHud(dt) {
 
 function update(dt) {
   time += dt;
-  updPlayer(dt); updHorse(dt); updPlants(dt); updCoop(dt); updBakery(dt); updPasture(dt); updProcs(dt); updOrchard(dt); updStands(dt); updHelpers(dt); updBoosts(dt); updFx(dt);
+  updPlayer(dt); updHorse(dt); updPlants(dt); updCoop(dt); updBakery(dt); updPasture(dt); updProcs(dt); updOrchard(dt); updPond(dt); updStands(dt); updHelpers(dt); updBoosts(dt); updFx(dt);
   const k = Math.min(1, dt * 5);
   cam.x += (pl.x + pl.vx * 0.22 - cam.x) * k; cam.y += (pl.y + pl.vy * 0.22 - cam.y) * k;
   updHud(dt);
@@ -1562,6 +1798,13 @@ function person(px, py, o) {
     g.strokeStyle = '#b9c4cc'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(1, -20.5); g.quadraticCurveTo(9, -22.5, 15.5, -14.5); g.stroke();
     g.restore();
     arm(9, -1.2 + Math.sin(time * 17) * 0.5);
+  } else if (o.rod > 0) {
+    // a fishing rod held out over the water
+    const a = 0.42 + Math.sin(time * 5) * 0.05; g.save(); g.translate(12, -21); g.rotate(a);
+    g.strokeStyle = '#8a5a2c'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 5); g.quadraticCurveTo(-1, -16, 5, -33); g.stroke(); g.restore();
+    const tx = 12 + 5 * Math.cos(a) + 33 * Math.sin(a), ty = -21 + 5 * Math.sin(a) - 33 * Math.cos(a);
+    g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(tx + 3, ty + 20, tx + 1, 1); g.stroke(); g.fillStyle = '#e2453a'; E(g, tx + 1, 1, 1.9, 1.6);
+    arm(9, -1.15);
   } else arm(9, -0.15 - ar);
   if (o.bag) { g.fillStyle = '#c9a26b'; RF(g, 7, -19, 8.5, 10, 1.5); g.fillStyle = '#a9824f'; g.fillRect(7, -19, 8.5, 2.2); }
   g.fillStyle = o.skin; E(g, 0, -39.5, 8.2, 8.4);
@@ -1594,7 +1837,7 @@ function drawChar(ch, o) {
   if (!ch.ride) { g.fillStyle = 'rgba(0,0,0,.17)'; E(g, px, py, 11 * sc, 5.2 * sc); }
   const behind = (ch.bx + ch.by) < 0, pack = o.pack && sc === 1;
   if (pack && behind) drawStack(ch);
-  o.walk = ch.walkT; o.mv = ch.ride ? 0 : ch.mv; o.fx = ch.fx; o.front = ch.front; o.cut = o.tool ? ch.cutT : 0;
+  o.walk = ch.walkT; o.mv = ch.ride ? 0 : ch.mv; o.fx = ch.fx; o.front = ch.front; o.cut = o.tool ? ch.cutT : 0; o.rod = ch.mv < 0.3 && !ch.ride ? ch.rodT || 0 : 0;
   if (sc !== 1) { const keep = o.sc; o.sc = (keep || 1) * sc; person(px, py, o); o.sc = keep; } else person(px, py, o);
   if (pack && !behind) drawStack(ch);
 }
@@ -1765,6 +2008,46 @@ function drawDairy() { drawWorkshop(26, dairy.busy, '#eef4f8', '#d5e0e8', '#2f6f
 function drawPastry() { drawWorkshop(33, pastry.busy, '#ffeaf3', '#f3cfe0', '#a8457a', '#d46aa0', '#f0a6cc'); }
 function drawPress() { drawWorkshop(press.y0 - 21, press.busy, '#f3f6dd', '#d9e0b4', '#4d7f2c', '#74ad43', '#a9d678'); }
 function drawPies() { drawWorkshop(pies.y0 - 21, pies.busy, '#fbe9d2', '#ecd0ab', '#8d4a1f', '#bd6c30', '#e39a5c'); }
+function drawSmokery() { drawWorkshop(smokery.y0 - 21, smokery.busy, '#d9c2a0', '#bfa47d', '#43372e', '#66564a', '#93806f'); }
+function drawDeli() { drawWorkshop(deli.y0 - 21, deli.busy, '#fff4dc', '#ecd9b2', '#1f6f78', '#2f9aa3', '#84d3d9'); }
+function drawGoldenFish() {
+  const x = 12.8, y = 125.2, g = ctx; BOX(x - 0.6, y - 0.6, x + 0.6, y + 0.6, 0, 0.55, '#e9e4da', '#b9b2a4', '#cfc8ba');
+  const px = PX(x, y), py = PY(x, y, 1.45) + Math.sin(time * 2) * 2; g.fillStyle = 'rgba(0,0,0,.18)'; E(g, px, PY(x, y, 0.55), 15, 6); spr(SPR.i_goldfish, px, py, 1.75);
+}
+// the pier lies level with the grass; the water is a little lower, so its front edges show
+function drawPier(p) {
+  const s = pop(p.born); if (s <= 0) return;
+  const g = ctx, x0 = PIER_END, x1 = SHORE + 0.5, y0 = p.y - PIER_W, y1 = p.y + PIER_W, xe = x1 - (x1 - x0) * Math.min(1, s), dz = -0.24;
+  Q(xe, y1, dz, x1 - 0.5, y1, dz, x1 - 0.5, y1, 0, xe, y1, 0, '#8a5a2c');
+  Q(xe, y0, 0, x1, y0, 0, x1, y1, 0, xe, y1, 0, '#cf9c60');
+  g.strokeStyle = 'rgba(110,66,26,.5)'; g.lineWidth = 1.5; for (let x = x1 - 0.55; x > xe + 0.1; x -= 0.55) LN(x, y0, 0, x, y1, 0);
+  g.strokeStyle = '#e7bd85'; g.lineWidth = 2; LN(xe, y0 + 0.05, 0, x1, y0 + 0.05, 0); g.strokeStyle = '#a97440'; LN(xe, y1 - 0.05, 0, x1, y1 - 0.05, 0);
+}
+function drawPost(x, y) { BOX(x - 0.13, y - 0.13, x + 0.13, y + 0.13, -0.2, 0.42, '#c9965a', '#7a4f2a', '#96683a'); }
+function drawWater(g) {
+  // drawn in ground coordinates: a sandy bank, the water, lighter shallows and slow glints
+  const x0 = 0.6, x1 = SHORE, y0 = WATER_Y0, y1 = WATER_Y1, w = x1 - x0, h = y1 - y0;
+  g.fillStyle = '#e8d2a0'; RF(g, x0 - 0.45, y0 - 0.45, w + 0.9, h + 0.9, 1.9);
+  g.fillStyle = '#c9ae78'; RF(g, x0 - 0.12, y0 - 0.12, w + 0.24, h + 0.24, 1.65);
+  g.fillStyle = '#7fd0ec'; RF(g, x0, y0, w, h, 1.6); g.fillStyle = '#5bbce0'; RF(g, x0 + 0.5, y0 + 0.5, w - 0.8, h - 0.8, 1.4); g.fillStyle = '#4aabd3'; RF(g, x0 + 1.3, y0 + 1.3, w - 2.3, h - 2.3, 1.2);
+  g.lineCap = 'round'; g.lineWidth = 0.08;
+  for (let i = 0; i < 16; i++) {
+    const x = x0 + 1 + ((i * 3.77) % (w - 2.4)), y = y0 + 0.9 + ((i * 5.13) % (h - 1.8)), a = 0.16 + 0.16 * Math.sin(time * 1.3 + i * 1.9);
+    g.strokeStyle = 'rgba(255,255,255,' + Math.max(0, a).toFixed(3) + ')'; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 0.4, y - 0.16, x + 0.85, y); g.stroke();
+  }
+  for (const [x, y, r, f] of LILIES) {
+    g.fillStyle = '#3f9a4c'; g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, 0.5, 5.9); g.closePath(); g.fill(); g.fillStyle = '#5bb863'; g.beginPath(); g.moveTo(x, y); g.arc(x - 0.03, y - 0.03, r * 0.8, 0.5, 5.9); g.closePath(); g.fill();
+    if (f) { g.fillStyle = '#ffc2d8'; for (let k = 0; k < 6; k++) E(g, x + Math.cos(k * 1.047) * 0.12, y + Math.sin(k * 1.047) * 0.12, 0.1, 0.1); g.fillStyle = '#ffe27a'; E(g, x, y, 0.08, 0.08); }
+  }
+  for (const p of piers) for (const f of p.fish) {
+    g.save(); g.translate(f.x, f.y); g.rotate(f.dir); g.globalAlpha = f.a * 0.62; g.fillStyle = '#1d5f80';
+    const k = Math.sin(f.ph) * 0.1; E(g, 0.04, 0, 0.36, 0.14); g.beginPath(); g.moveTo(-0.24, 0); g.lineTo(-0.56, k - 0.16); g.lineTo(-0.48, k * 0.8); g.lineTo(-0.56, k + 0.16); g.closePath(); g.fill();
+    g.globalAlpha = f.a * 0.4; g.fillStyle = '#a9e4f6'; E(g, 0.08, -0.03, 0.2, 0.05); g.restore();
+  }
+  g.globalAlpha = 1; g.lineWidth = 0.07;
+  for (const r of ripples) { const k = r.t / 0.9; g.strokeStyle = 'rgba(255,255,255,' + (0.75 * (1 - k)).toFixed(3) + ')'; g.beginPath(); g.arc(r.x, r.y, 0.15 + k * 0.75, 0, 6.2832); g.stroke(); }
+}
+const LILIES = [[2.2, 98.9, 0.42, 1], [3.1, 98.4, 0.3, 0], [9.9, 103.2, 0.4, 0], [10.6, 103.7, 0.28, 1], [2, 103.6, 0.36, 0], [1.9, 108.9, 0.44, 1], [2.9, 109.4, 0.3, 0], [8.7, 109.3, 0.36, 0]];
 function drawCrate(oy, items) {
   oy = oy || 0; items = items || [['corn', bakery.corn], ['egg', bakery.egg]];
   BOX(13.3, 21.4 + oy, 14.1, 23.0 + oy, 0, 0.45, '#8f6a3c', '#a97a43', '#c08f52');
@@ -1851,10 +2134,14 @@ function fenceSeg(xa, ya, xb, yb, kind, on, endPost) {
 function buildWorld() {
   addField(FA, true);
   // farm perimeter
-  for (let x = 0; x < 22; x++) { fenceSeg(x, 0, x + 1, 0, 'wood'); fenceSeg(x, SOUTH, x + 1, SOUTH, 'wood', () => !orchardOpen(), x === 21); fenceSeg(x, ORCHARD_END, x + 1, ORCHARD_END, 'wood', orchardOpen, x === 21); }
+  for (let x = 0; x < 22; x++) { fenceSeg(x, 0, x + 1, 0, 'wood'); fenceSeg(x, SOUTH, x + 1, SOUTH, 'wood', () => !orchardOpen(), x === 21); fenceSeg(x, ORCHARD_END, x + 1, ORCHARD_END, 'wood', () => orchardOpen() && !pondOpen(), x === 21); fenceSeg(x, POND_END, x + 1, POND_END, 'wood', pondOpen, x === 21); }
   for (let y = SOUTH; y < ORCHARD_END - 0.1; y += 1.04) {
     const yb = Math.min(ORCHARD_END, y + 1.04); fenceSeg(0, y, 0, yb, 'wood', orchardOpen);
     fenceSeg(22, y, 22, yb, 'picket', () => orchardOpen() && !standList.some(st => U.has(st.id) && yb > st.c - 1.6 && y < st.c + 1.6));
+  }
+  for (let y = ORCHARD_END; y < POND_END - 0.1; y += 1.0323) {
+    const yb = Math.min(POND_END, y + 1.0323); fenceSeg(0, y, 0, yb, 'wood', pondOpen);
+    fenceSeg(22, y, 22, yb, 'picket', () => pondOpen() && !standList.some(st => U.has(st.id) && yb > st.c - 1.6 && y < st.c + 1.6));
   }
   for (let y = 0; y < 61; y++) fenceSeg(0, y, 0, y + 1, 'wood');
   fenceSeg(0, 61, 0, SOUTH, 'wood');
@@ -1886,8 +2173,8 @@ function buildWorld() {
   addStatic(10.15 + 56.5, 10.15, 56.5, () => withPop(pastry.born, 10.15, 56.5, drawPastry), hasPastry);
   addStatic(13.7 + 55.2, 13.7, 55.2, () => withPop(pastry.born, 13.7, 55.2, () => drawCrate(33, [['bread', pastry.ins.bread], ['egg', pastry.ins.egg], ['milk', pastry.ins.milk]])), hasPastry);
   addStatic(13.7 + 57.8, 13.7, 57.8, () => withPop(pastry.born, 13.7, 57.8, () => drawShelf(33, 'cake', pastry.out, '#ffe3ef', '#c44c88', '#e86aa6')), hasPastry);
-  // the juice press and the pie bakery
-  for (const [b, draw, shelf] of [[press, drawPress, ['#e3efc4', '#4d7f2c', '#74ad43']], [pies, drawPies, ['#fbe0bf', '#9a5524', '#bd6c30']]]) {
+  // the juice press, the pie bakery, the smokehouse and the sandwich shop
+  for (const [b, draw, shelf] of [[press, drawPress, ['#e3efc4', '#4d7f2c', '#74ad43']], [pies, drawPies, ['#fbe0bf', '#9a5524', '#bd6c30']], [smokery, drawSmokery, ['#ecd9bd', '#5b4a3c', '#7d6857']], [deli, drawDeli, ['#dff4f5', '#1f6f78', '#2f9aa3']]]) {
     const on = () => U.has(b.id), y = b.y0, oy = y - 21;
     addStatic(10.15 + y + 2.5, 10.15, y + 2.5, () => withPop(b.born, 10.15, y + 2.5, draw), on);
     addStatic(13.7 + y + 1.2, 13.7, y + 1.2, () => withPop(b.born, 13.7, y + 1.2, () => drawCrate(oy, Object.entries(b.ins))), on);
@@ -1899,6 +2186,10 @@ function buildWorld() {
     addStatic(13.7 + h.y, 13.7, h.y, () => withPop(h.born, 13.7, h.y, () => drawShelf(h.y - 24.8, 'honey', h.store, '#fbe6b4', '#a8713c', '#c9965a')), () => U.has(h.id));
   }
   addStatic(12.8 + 93.2, 12.8, 93.2, () => withPop(beeBorn, 12.8, 93.2, drawGoldenBee), () => U.has('bee'));
+  addStatic(12.8 + 125.2, 12.8, 125.2, () => withPop(goldfishBorn, 12.8, 125.2, drawGoldenFish), () => U.has('goldfish'));
+  // posts along the piers and reeds on the banks
+  for (const p of piers) for (let x = PIER_END + 0.1; x < SHORE; x += 2.4) for (const y of [p.y - PIER_W - 0.1, p.y + PIER_W + 0.1]) addStatic(x + y, x, y, () => drawPost(x, y), () => U.has(p.id) && time - p.born > 0.4);
+  for (const [x, y, s] of [[1, 97.7, 1], [2.6, 97.2, 0.8], [6.2, 97, 0.9], [9.6, 97.2, 1], [0.7, 101.8, 0.9], [0.8, 104.6, 1], [0.7, 108.2, 0.85], [1.6, 110.4, 1], [4.4, 110.6, 0.9], [7.4, 110.5, 1], [11.3, 110.1, 0.85], [11.7, 103.4, 0.8]]) addStatic(x + y, x, y, () => { ctx.save(); ctx.translate(PX(x, y), PY(x, y)); ctx.rotate(Math.sin(time * 1.3 + x) * 0.03); spr(SPR.reed, 0, 0, s); ctx.restore(); }, pondOpen);
   // stands and their cash piles
   for (const st of standList) {
     addStatic(21.7 + st.c, 21.7, st.c, () => withPop(st.born, 21.7, st.c, () => drawStand(st)), () => U.has(st.id));
@@ -1910,7 +2201,8 @@ function buildWorld() {
   const tryPlace = (x, y, sprite, minD, on) => {
     for (const p of placed) if (dist(p[0], p[1], x, y) < minD) return;
     placed.push([x, y]); const s = SPR[sprite];
-    // what grows where the orchard will be makes way for it
+    // what grows where the orchard or the pond will be makes way for it
+    if (on === orchardOpen && y > ORCHARD_END && x > -0.8 && x < 22.8) on = () => orchardOpen() && !pondOpen();
     addStatic(x + y, x, y, () => spr(s, PX(x, y), PY(x, y)), on || (y > SOUTH && x > -0.8 && x < 22.8 ? () => !orchardOpen() : undefined));
   };
   for (let i = 0; i < 270; i++) {
@@ -1944,6 +2236,20 @@ function buildWorld() {
     if (x > 21.7) continue;
     const k = R(); tufts.push({ px: PX(x, y), py: PY(x, y), s: k < 0.72 ? SPR.tuft : SPR['fl' + Math.floor(R() * 3)] });
   }
+  // around the pond; this comes last so that everything above stays where it was
+  for (let i = 0; i < 130; i++) {
+    const r = R(), big = R() < 0.6 ? 'tree' : 'bush';
+    if (r < 0.38) tryPlace(-1.8 - R() * 6, 101 + R() * 34, big, 2.1, pondOpen);
+    else if (r < 0.62) tryPlace(-7 + R() * 28, POND_END + 1.4 + R() * 7, big, 2.1, pondOpen);
+    else tryPlace(31.4 + R() * 6, 102 + R() * 34, big, 2.2, pondOpen);
+  }
+  for (let i = 0; i < 230; i++) {
+    const x = -8 + R() * 29.6, y = 103 + R() * 32; if (x > 16.4 && x < 18.4 && y < POND_END) continue;
+    if (x > 6.8 && x < 14.4 && y > 111.4 && y < 124.6) continue;
+    const k = R(); tufts.push({ px: PX(x, y), py: PY(x, y), s: k < 0.66 ? SPR.tuft : SPR['fl' + Math.floor(R() * 3)] });
+    tufts[tufts.length - 1].wet = x > -0.2 && x < SHORE + 0.8 && y < WATER_Y1 + 0.8;
+  }
+  for (const t of tufts) if (t.wet === undefined) { const a = t.px / HW, b = t.py / HH, x = (a + b) / 2, y = (b - a) / 2; t.wet = x > -0.2 && x < SHORE + 0.8 && y > WATER_Y0 - 0.7 && y < WATER_Y1 + 0.8; }
 }
 
 // ---------- drawing: ground ----------
@@ -1979,15 +2285,16 @@ function padDecal(p) {
   g.lineWidth = 4.5; g.strokeStyle = 'rgba(10,50,20,.6)'; g.lineJoin = 'round'; g.strokeText(txt, x0 + bw + gap, 1); g.fillStyle = '#fff'; g.fillText(txt, x0 + bw + gap, 1);
   g.restore();
 }
-const ROAD = 130;   // length of the road beside the farm
+const ROAD = 164;   // length of the road beside the farm
 function drawGround() {
   const g = ctx; g.save(); g.transform(HW, HH, -HW, HH, 0, 0);
   // lawn of the farm
   g.fillStyle = '#90d25a'; RF(g, -0.25, -0.25, 22.5, farmEnd() + 0.5, 0.4);
   g.fillStyle = 'rgba(255,255,255,.05)';
   for (let x = 0; x < 22; x += 2) for (let y = 0; y < farmEnd() - 1.2; y += 2) if (((x + y) >> 1) & 1) g.fillRect(x, y, 2, 2);
+  if (pondOpen()) drawWater(g);
   // paths
-  g.fillStyle = '#e8d2a0'; RF(g, 16.6, 0.8, 1.6, farmEnd() - 1.3, 0.7); RF(g, 13.5, 13.3, 3.6, 1.4, 0.5);
+  g.fillStyle = '#e8d2a0'; RF(g, 16.6, 0.8, 1.6, farmEnd() - 1.3, 0.7); for (const p of piers) if (U.has(p.id)) RF(g, SHORE + 0.3, p.y - 0.8, 5, 1.6, 0.5); RF(g, 13.5, 13.3, 3.6, 1.4, 0.5);
   for (const st of standList) if (U.has(st.id)) RF(g, 17.7, st.c - 0.7, 3.7, 1.4, 0.5);
   if (U.has('coop')) { RF(g, 14.2, 2.7, 2.9, 1.4, 0.5); RF(g, 14.2, 5.3, 2.9, 1.4, 0.5); }
   if (U.has('bakery')) { RF(g, 14.2, 21.5, 2.9, 1.4, 0.5); RF(g, 14.2, 24.1, 2.9, 1.4, 0.5); }
@@ -2000,7 +2307,7 @@ function drawGround() {
   fieldDecal(FA); if (U.has('fieldB')) fieldDecal(FB); if (U.has('fieldC')) fieldDecal(FC);
   if (U.has('cows')) { g.fillStyle = '#a9dc6c'; RF(g, 7, 2 + DY, 6, 5.5, 0.3); g.fillStyle = 'rgba(60,120,30,.14)'; for (let i = 0; i < 5; i++) g.fillRect(7.3 + i * 1.2, 2.3 + DY, 0.5, 4.9); }
   for (const b of procs) if (U.has(b.id)) { g.fillStyle = '#d9cdb6'; RF(g, 7.1, b.y0 - 0.4, 7.3, 5.8, 0.4); }
-  if (U.has('bee')) { const p = PADBY.bee; g.fillStyle = S.spot ? 'rgba(255,213,74,.75)' : 'rgba(255,213,74,.45)'; RF(g, p.x - 0.9, p.y - 0.9, 1.8, 1.8, 0.35); g.strokeStyle = '#fff3b0'; g.lineWidth = 0.09; RR(g, p.x - 0.9, p.y - 0.9, 1.8, 1.8, 0.35); g.stroke(); }
+  if (U.has('goldfish')) { const p = PADBY.goldfish; g.fillStyle = S.spot ? 'rgba(255,213,74,.75)' : 'rgba(255,213,74,.45)'; RF(g, p.x - 0.9, p.y - 0.9, 1.8, 1.8, 0.35); g.strokeStyle = '#fff3b0'; g.lineWidth = 0.09; RR(g, p.x - 0.9, p.y - 0.9, 1.8, 1.8, 0.35); g.stroke(); }
   if (U.has('coop')) { g.fillStyle = '#e6cf86'; RF(g, 7, 2, 6, 5.5, 0.3); g.fillStyle = 'rgba(150,110,30,.16)'; for (let i = 0; i < 5; i++) g.fillRect(7.3 + i * 1.2, 2.3, 0.5, 4.9); }
   if (U.has('bakery')) { g.fillStyle = '#d9cdb6'; RF(g, 7.1, 20.6, 7.3, 5.8, 0.4); }
   // road
@@ -2027,6 +2334,7 @@ function drawGround() {
   }
   for (const p of PADS) if (!ROOM_PAD_IDS.has(p.id) && padVisible(p)) padDecal(p);
   g.restore();
+  for (const p of piers) if (U.has(p.id)) drawPier(p);
 }
 
 // ---------- drawing: overlays in the world ----------
@@ -2163,7 +2471,8 @@ function render() {
   vx0 = cx - W / 2 / zoom; vx1 = cx + W / 2 / zoom; vy0 = cy - oy / zoom; vy1 = cy + (H - oy) / zoom;
   g.lineCap = 'round'; g.lineJoin = 'round';
   drawGround();
-  for (const t of tufts) if (t.px > vx0 - 10 && t.px < vx1 + 10 && t.py > vy0 - 5 && t.py < vy1 + 12) spr(t.s, t.px, t.py);
+  const wet = pondOpen();
+  for (const t of tufts) if (!(wet && t.wet) && t.px > vx0 - 10 && t.px < vx1 + 10 && t.py > vy0 - 5 && t.py < vy1 + 12) spr(t.s, t.px, t.py);
   list.length = 0;
   const L = vx0 - 170, R = vx1 + 170, T = vy0 - 40, B = vy1 + 190;
   for (const p of plants) if (p.px > vx0 - 30 && p.px < vx1 + 30 && p.py > vy0 - 5 && p.py < vy1 + 80) list.push(p);
@@ -2215,7 +2524,7 @@ $('cont').addEventListener('click', () => { $('win').hidden = true; });
 $('next').addEventListener('click', newSeason);
 if (S.feathers > 0) { $('fea').hidden = false; $('feaTxt').textContent = S.feathers + ' · prices +' + S.feathers * 25 + '%'; }
 // handle for testing from the console: __farm.sim(2) advances the game by two seconds
-window.__farm = { horse, toggleRide, trees, loose, bees, hives, farmEnd, isFloorPad: p => !ROOM_PAD_IDS.has(p.id), cashCap, cashFull, gateLeft, gateParts, S, U, pl, PADS, stands, standList, coop, bakery, pasture, dairy, pastry, press, pies, plants, helpers, customers, zones, joy, reset, padVisible, padTeased, room, unlock, newSeason,
+window.__farm = { piers, smokery, deli, horse, toggleRide, trees, loose, bees, hives, farmEnd, isFloorPad: p => !ROOM_PAD_IDS.has(p.id), cashCap, cashFull, gateLeft, gateParts, S, U, pl, PADS, stands, standList, coop, bakery, pasture, dairy, pastry, press, pies, plants, helpers, customers, zones, joy, reset, padVisible, padTeased, room, unlock, newSeason,
   boost, seasonCost, xpFor, levelOf, legacyXp, unlockNeeds, get income() { return incomeRate; }, get lockedOn() { return lockedOn; },
   upgradeRoom: { cardState: id => roomCardState(ROOM_CARDS.find(c => c.id === id)), buy: buyRoomCard, show: openUpgradeMenu, hide: closeUpgradeMenu, get open() { return roomMenuOpen; } },
   sim(sec) { for (let i = 0, n = Math.round(sec * 60); i < n; i++) update(1 / 60); render(); },

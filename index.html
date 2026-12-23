@@ -81,7 +81,7 @@ body{position:fixed;inset:0;font-family:ui-rounded,"SF Pro Rounded","Arial Round
 .upgradeEffect{color:#5d6748}
 .upgradePrice{align-self:center;white-space:nowrap;border-radius:10px;background:#f6d46e;color:#584017;padding:7px 8px;font-size:14px}
 .upgradeCard.max .upgradePrice{background:#d6e1ba;color:#40532d}
-#win{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,40,15,.45);padding:20px}
+#win{position:fixed;z-index:7;inset:0;display:grid;place-items:center;background:rgba(10,40,15,.45);padding:20px}
 #win[hidden]{display:none}
 .card{background:#fffaf0;color:#3a2a1e;border-radius:26px;padding:26px 24px 22px;max-width:340px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.2)}
 .card h1{margin:0 0 8px;font-size:26px;color:#d08a00}
@@ -91,6 +91,21 @@ body{position:fixed;inset:0;font-family:ui-rounded,"SF Pro Rounded","Arial Round
 .card button{display:block;width:100%;margin-top:10px}
 .card button.alt{background:#e9a21c;box-shadow:0 4px 0 #b97a08}
 .card button.alt:active{box-shadow:0 1px 0 #b97a08}
+.card button:disabled{filter:grayscale(.8);opacity:.55;cursor:default}
+#win .card{max-height:calc(100dvh - 24px);overflow-y:auto;max-width:350px;padding:22px 20px 18px}
+#win .card p{font-size:15px;margin-bottom:12px}
+@media (max-height:620px),(max-width:350px){#win{padding:10px}#win .card{padding:14px 14px 14px}#win .card h1{font-size:22px;margin-bottom:4px}#win .card p{font-size:13px;margin-bottom:8px}#win #wishBox h2{font-size:14.5px;margin-bottom:6px}#win .card button.wish{padding:5px 10px 5px 7px}#win .card>button{padding-top:9px;padding-bottom:9px}}
+#wishBox[hidden]{display:none}
+#wishBox h2{margin:0 0 8px;font-size:16px;color:#1f78a8}
+#wishes{display:grid;gap:7px;margin-bottom:4px}
+.card button.wish{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:9px;margin:0;padding:7px 11px 7px 8px;border:3px solid #cfe3b0;border-radius:16px;background:#eff7d9;color:#2c3b25;box-shadow:none;text-align:left}
+.card button.wish:active{transform:none;box-shadow:none}
+.card button.wish.on{border-color:#2b8fc0;background:#d8f1ff}
+.wish canvas{width:36px;height:36px}
+.wish b,.wish i{display:block;font-style:normal;line-height:1.2}
+.wish b{font-size:15px}
+.wish i{font-size:12.5px;font-weight:700;color:#5d6748;margin-top:1px}
+.wish em{font-style:normal;font-size:13px;color:#8a6139}
 </style>
 </head>
 <body>
@@ -122,7 +137,7 @@ body{position:fixed;inset:0;font-family:ui-rounded,"SF Pro Rounded","Arial Round
     <section class="upgradeSection"><h3>Stands</h3><div class="upgradeCards" id="standCards"></div></section>
   </div>
 </div></div>
-<div id="win" hidden><div class="card"><h1 id="winT">Season complete!</h1><p id="winP"></p><button id="next" class="alt">New season</button><button id="cont">Keep playing</button></div></div>
-<script src="game.js?v=aeadbdae"></script>
+<div id="win" hidden><div class="card"><h1 id="winT">Season complete!</h1><p id="winP"></p><div id="wishBox"><h2>The golden fish grants one wish</h2><div id="wishes"></div></div><button id="next" class="alt">New season</button><button id="cont">Keep playing</button></div></div>
+<script src="game.js?v=f9f85b8d"></script>
 </body>
 </html>
